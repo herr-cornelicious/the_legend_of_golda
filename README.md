@@ -7,7 +7,8 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 - **Schritt 1 (fertig):** Golda (Schildkröte mit Irokese und Kapuzenmantel) läuft über den ersten Bildschirm.
 - **Schritt 3 (fertig):** Schwert (A), Bomben (B), Matschlinge als Gegner, Herzen, Taler, Büsche zum Abschneiden, rissige Steine zum Sprengen, Game Over.
 - **Speichern (fertig):** Startbildschirm mit 3 Spielständen und Namenseingabe; speichert automatisch im Browser des Geräts (alle 5 Sekunden und bei wichtigen Ereignissen).
-- **Schritt 2 (fertig):** Welt aus mehreren Bildschirmen mit Scrollen; Insel (Wald, Lichtung, Dorf, 3 Strand-Bildschirme), zwei begehbare Häuser, Höhle als erster Mini-Dungeon (2 Räume).
+- **Schritt 2 (fertig):** Welt aus mehreren Bildschirmen mit Scrollen. Start am Strand; darüber das Dorf (Goldas Haus, Goldies Haus, Labor des Professors); rechts der Hafen, von Nashorn-Wachen gesperrt; Dorfausgang nach Norden durch übergelaufene Kanalisation versperrt. Dahinter Lichtung, Wald und Höhle.
+- **Start:** Golda hat nur einen Spazierstock, noch keine Bomben.
 - Schritt 4: Truhen, Schlüssel, Türen und ein kleiner Dungeon
 - Schritt 5: Figuren mit Dialogen
 - Schritt 6: Feinschliff (Geräusche, Spielstand speichern)

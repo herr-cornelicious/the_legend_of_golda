@@ -134,42 +134,42 @@ const BILDER = {
     ".3003....3003...",
   ],
 
-  // ---------- Schwert ----------
+  // ---------- Spazierstock (die Bilder heißen noch "schwert", später kommt ein echtes Schwert) ----------
   schwertGerade: [
     ".......33.......",
-    "......3003......",
-    "......3003......",
-    "......3003......",
-    "......3003......",
-    "......3003......",
-    "......3003......",
-    "......3003......",
-    "......3003......",
-    "....33333333....",
-    "....32222223....",
-    "....33333333....",
     "......3223......",
     "......3223......",
     "......3223......",
-    ".......33.......",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    ".....322223.....",
+    ".....321123.....",
+    "......3333......",
   ],
   schwertSchraeg: [
-    "............333.",
-    "...........3003.",
-    "..........3003..",
-    ".........3003...",
-    "........3003....",
-    ".......3003.....",
-    "......3003......",
-    "..3..3003.......",
-    "..33.303........",
-    "...3333.........",
-    "..32333.........",
-    ".3223..3........",
-    "3223............",
-    "333.............",
-    "................",
-    "................",
+    "..............32",
+    ".............323",
+    "............323.",
+    "...........323..",
+    "..........323...",
+    ".........323....",
+    "........323.....",
+    ".......323......",
+    "......323.......",
+    ".....323........",
+    "....323.........",
+    "..3323..........",
+    ".2223...........",
+    "32223...........",
+    ".222............",
+    "..3.............",
   ],
 
   // ---------- Gegner: Matschling ----------
@@ -298,14 +298,14 @@ const BILDER = {
     "........",
   ],
   iconSchwert: [
-    "......33",
-    ".....303",
-    "....303.",
-    "...303..",
-    "3.303...",
-    ".333....",
-    ".33.....",
-    "3..3....",
+    "......32",
+    ".....323",
+    "....323.",
+    "...323..",
+    "..323...",
+    ".323....",
+    "323.....",
+    "23......",
   ],
 
   // ---------- Landschaft ----------
@@ -600,6 +600,60 @@ Object.assign(BILDER, {
     }
     return y % 4 === 3 ? "2" : "1";
   }),
+  nashorn: [
+    ".....333333.....",
+    "....32222223....",
+    "...3222002223...",
+    "..333333333333..",
+    ".31311111111313.",
+    ".33111111111133.",
+    "..313011110313..",
+    "..311110011113..",
+    "..311110011113..",
+    "...3111001113...",
+    "...3131111313...",
+    "....33111133....",
+    "..333222222333..",
+    ".32222200222223.",
+    ".32222222222223.",
+    "..333333333333..",
+  ],
+  bett: [
+    ".33333333333333.",
+    "3000000000000003",
+    "3000000000000003",
+    "3333333333333333",
+    "3222222222222223",
+    "3212222222222123",
+    "3222222122222223",
+    "3222222222222223",
+    "3221222222212223",
+    "3222222222222223",
+    "3222212222222223",
+    "3222222222122223",
+    "3333333333333333",
+    "32............23",
+    "33............33",
+    "................",
+  ],
+  regal: [
+    "3333333333333333",
+    "3222222222222223",
+    "3230313012303123",
+    "3230313012303123",
+    "3230313012303123",
+    "3333333333333333",
+    "3222222222222223",
+    "3203132301303023",
+    "3203132301303023",
+    "3203132301303023",
+    "3333333333333333",
+    "3222222222222223",
+    "3222222222222223",
+    "3333333333333333",
+    "32............23",
+    "33............33",
+  ],
   tisch: [
     "................",
     "................",
@@ -636,6 +690,21 @@ Object.assign(BILDER, {
     "...33......33...",
     "................",
   ],
+  bruehe: muster((x, y) => {
+    const blasen = [[4, 4, 2.5], [11, 9, 2], [5, 12, 1.5], [12, 2, 1.5]];
+    for (const [bx, by, r] of blasen) {
+      const d = Math.hypot(x - bx, y - by);
+      if (d < r - 0.8) return "1";
+      if (d < r + 0.4) return "3";
+    }
+    return zufall(x, y, 9) === 0 ? "3" : "2";
+  }),
+  gully: muster((x, y) => {
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    if (d < 6) return y % 3 === 0 ? "3" : "2";
+    if (d < 7.3) return "3";
+    return y % 4 === 3 ? "2" : "1";
+  }),
   dboden: muster((x, y) => (x % 8 === 0 || y % 8 === 0 ? "2" : (x % 8 === 1 && y % 8 === 1) ? "0" : "1")),
   mauer: muster((x, y) => {
     if (y % 8 === 0) return "3";
@@ -679,6 +748,11 @@ const KACHELN = {
   "x": { bild: "mauer", fest: true },
   "d": { bild: "dboden", fest: false },
   "a": { bild: "treppe", fest: false, tuer: true },
+  "N": { bild: "nashorn", fest: true, untergrund: "sand" },   // Wache der Behörde
+  "G": { bild: "bruehe", fest: true },                        // übergelaufene Kanalisation
+  "O": { bild: "gully", fest: false },                        // Gullydeckel (später: Eingang Kanalisation)
+  "y": { bild: "bett", fest: true, untergrund: "boden" },
+  "r": { bild: "regal", fest: true, untergrund: "boden" },
 };
 // Was nach dem Sprengen eines Steins übrig bleibt
 function bodenNachSprengen(gebiet) { return GEBIETE[gebiet].art === "dungeon" ? "d" : "p"; }
@@ -775,7 +849,8 @@ function neuerSpielstand(name) {
   return {
     name,
     herzen: 6, maxHerzen: 6,   // in halben Herzen: 6 = 3 volle Herzen
-    taler: 0, bomben: 10,
+    taler: 0, bomben: 0,
+    gadgets: [],               // gefundene Gadgets, z. B. "bomben"
     zutaten: [],               // gefundene Stoffe für den großen Trank (kommt später)
     gesprengt: [],             // z. B. "insel:1:0:8:1" = Stein auf Insel-Bildschirm (1,0), Kachel (8,1)
     ort: { ...START },
@@ -806,6 +881,7 @@ function spielstandAnpassen(st) {
     return t.length === 3 ? "insel:1:0:" + t[1] + ":" + t[2] : e;
   });
   st.zutaten = st.zutaten || [];
+  if (!st.gadgets) st.gadgets = st.bomben > 0 ? ["bomben"] : [];
 }
 
 function spielStarten(nr) {
@@ -959,11 +1035,13 @@ function schwertTrefferfeld() {
 function puffAn(x, y) { puffs.push({ x, y, zeit: 16 }); }
 
 // Zufällig etwas fallen lassen
+function hatGadget(name) { return !!spielstand && spielstand.gadgets.includes(name); }
+
 function vielleichtBeute(x, y, chance) {
   const w = Math.random();
   if (w < chance * 0.45) sachen.push({ art: "herz", x: x + 4, y: y + 4, zeit: 480 });
   else if (w < chance * 0.9) sachen.push({ art: "taler", x: x + 4, y: y + 4, zeit: 480 });
-  else if (w < chance) sachen.push({ art: "bombe", x: x + 4, y: y + 4, zeit: 480 });
+  else if (w < chance && hatGadget("bomben")) sachen.push({ art: "bombe", x: x + 4, y: y + 4, zeit: 480 });
 }
 
 function goldaGetroffen(schaden, vonX, vonY) {
@@ -1102,7 +1180,7 @@ function aktualisiereGolda() {
   if (knopfA && golda.schlag === 0) golda.schlag = SCHLAG_DAUER;
 
   // B = Bombe legen
-  if (knopfB && golda.bomben > 0 && bomben.length === 0) {
+  if (knopfB && hatGadget("bomben") && golda.bomben > 0 && bomben.length === 0) {
     const r = RICHTUNG[golda.richtung];
     bomben.push({ x: golda.x + r.x * 12, y: golda.y + r.y * 12, zuender: 90 });
     golda.bomben--;
@@ -1491,8 +1569,10 @@ function zeichneLeiste() {
 
   // B: Bomben
   zeichneText("B", 2, y0 + 5);
-  ctx.drawImage(FERTIG.iconBombe, 9, y0 + 4);
-  zeichneText(zahl(golda.bomben, 2), 18, y0 + 5);
+  if (hatGadget("bomben")) {
+    ctx.drawImage(FERTIG.iconBombe, 9, y0 + 4);
+    zeichneText(zahl(golda.bomben, 2), 18, y0 + 5);
+  }
 
   // A: Schwert
   zeichneText("A", 36, y0 + 5);

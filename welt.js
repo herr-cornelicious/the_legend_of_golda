@@ -7,7 +7,9 @@
 //   Draußen:  T Baum  R Stein  C rissiger Stein (Bombe!)  B Busch (Schwert!)
 //             W Wasser  M Meer  . Gras  f Blumen  p Weg  S Sand
 //             h Dach  H Hauswand  D Haustür  K Felswand  L Höhleneingang
+//             N Nashorn-Wache  G übergelaufene Kanalbrühe  O Gullydeckel
 //   Drinnen:  w Wand  b Holzboden  e Ausgang (Fußmatte)  t Tisch  k Kessel
+//             y Bett  r Regal
 //   Dungeon:  x Mauer  d Steinboden  a Ausgang (Treppe)
 //
 //  art: "dungeon" = Dungeon (Steinboden unter Steinen usw.)
@@ -17,8 +19,13 @@
 
 const GEBIETE = {
   // ---------------- DIE INSEL (Oberwelt) ----------------
+  // raster[Zeile][Spalte]; null = dort ist (noch) nichts
+  //
+  //        Spalte 0      Spalte 1          Spalte 2
+  // Zeile 0: Wald+Höhle   Lichtung          –
+  // Zeile 1: –            Dorf West         Dorf Ost
+  // Zeile 2: –            Strand (START)    Hafen
   insel: {
-    // raster[Zeile][Spalte] – also 2 Reihen mit je 3 Bildschirmen
     raster: [
       [
         // (0,0) Wald mit Höhle
@@ -31,86 +38,95 @@ const GEBIETE = {
             "T.B..p.B.T",
             "T..R.p...T",
             "TB...p.f.T",
-            "TTTTTpTTTT",
+            "TTTTTTTTTT",
           ],
           gegner: [[2, 5], [7, 5]],
           tueren: { "5,2": { gebiet: "hoehle", bx: 0, by: 0, x: 72, y: 94 } },
         },
-        // (1,0) Lichtung – hier beginnt das Spiel
+        // (1,0) Lichtung – erst erreichbar, wenn die Kanalisation nicht mehr überläuft
         {
           karte: [
             "TTTTTTTTTT",
             "T.WW.B..CT",
             "T.WW...B.T",
-            "pppppppp.p",
-            "TB..f..p.T",
-            "TR..B..pBT",
-            "T..f..Rp.T",
-            "TTTTTTTpTT",
+            "pppppppp.T",
+            "TB..fp...T",
+            "TR..Bp..BT",
+            "T..f.pR..T",
+            "TTTTTpTTTT",
           ],
-          gegner: [[6, 1], [2, 5], [5, 6]],
+          gegner: [[6, 1], [2, 5], [7, 6]],
         },
-        // (2,0) Dorf
+        null,
+      ],
+      [
+        null,
+        // (1,1) Dorf West: Goldas Haus (links), Goldies Haus (rechts),
+        //       Gullydeckel (Eingang Kanalisation), oben übergelaufene Kanalbrühe
+        {
+          karte: [
+            "TTTTTpTTTT",
+            "T..GGGG..T",
+            "ThhhOphhhT",
+            "THDH.pHDHT",
+            "T.pppppppp",
+            "TB...p.f.T",
+            "T.f..p..BT",
+            "TTTTTpTTTT",
+          ],
+          gegner: [[2, 6]],
+          tueren: {
+            "2,3": { gebiet: "goldasHaus", bx: 0, by: 0, x: 72, y: 94 },
+            "7,3": { gebiet: "goldiesHaus", bx: 0, by: 0, x: 72, y: 94 },
+          },
+        },
+        // (2,1) Dorf Ost: Labor des Professors
         {
           karte: [
             "TTTTTTTTTT",
-            "ThhhT.hhhT",
-            "THDHT.HDHT",
-            "pppppppp.T",
-            "T.....p..T",
-            "T..f..p.BT",
-            "T.f...p..T",
-            "TTTTTTpTTT",
+            "T..hhh...T",
+            "T..HDH.f.T",
+            "T...p..B.T",
+            "pppppp...T",
+            "T....B...T",
+            "T.f.....fT",
+            "KKKKKKKKKK",
           ],
           gegner: [],
           tueren: {
-            "2,2": { gebiet: "goldasHaus", bx: 0, by: 0, x: 72, y: 94 },
-            "7,2": { gebiet: "labor", bx: 0, by: 0, x: 72, y: 94 },
+            "4,2": { gebiet: "labor", bx: 0, by: 0, x: 72, y: 94 },
           },
         },
       ],
       [
-        // (0,1) Strand West
+        null,
+        // (1,2) Strand – hier beginnt das Spiel. Rechts: Nashorn-Wachen vor dem Hafen
         {
           karte: [
             "TTTTTpTTTT",
             "T.f..p..BT",
-            "TB...p...T",
-            "SSSSSSSSSS",
-            "SSRSSSSSSS",
-            "SSSSSSSSSS",
+            "KSSSSSSSSN",
+            "KSSSSSSSSN",
+            "KSSRSSSSKK",
+            "MMSSSSSSMM",
             "MMMMMMMMMM",
             "MMMMMMMMMM",
           ],
-          gegner: [[6, 4]],
+          gegner: [[6, 4], [2, 3]],
         },
-        // (1,1) Strand Mitte
+        // (2,2) Hafen – noch gesperrt (Wachen)
         {
           karte: [
-            "TTTTTTTpTT",
-            "T.B....p.T",
-            "T...f..p.T",
-            "SSSSSSSSSS",
-            "SSSSSSSSSS",
-            "SSSSRSSSSS",
-            "MMMMMMMMMM",
-            "MMMMMMMMMM",
+            "KKKKKKKKKK",
+            "KhhhhK...K",
+            "KHHHHK.t.K",
+            "SSSSSSSSSK",
+            "SSSSSSSSSK",
+            "SSSSbbbbbK",
+            "MMMMbbMMMM",
+            "MMMMbbMMMM",
           ],
-          gegner: [[2, 4]],
-        },
-        // (2,1) Strand Ost
-        {
-          karte: [
-            "TTTTTTpTTT",
-            "T...B.p..T",
-            "T.f...p..T",
-            "SSSSSSSSST",
-            "SSSSSSSSST",
-            "SSSSSSSSRT",
-            "MMMMMMMMMM",
-            "MMMMMMMMMM",
-          ],
-          gegner: [[4, 4]],
+          gegner: [],
         },
       ],
     ],
@@ -122,8 +138,8 @@ const GEBIETE = {
       {
         karte: [
           "wwwwwwwwww",
-          "wbbbbbbbbw",
-          "wbtbbbbkbw",
+          "wybbbbbrrw",
+          "wybtbbbkbw",
           "wbbbbbbbbw",
           "wbbbbbbbbw",
           "wbbbbbbbbw",
@@ -132,8 +148,30 @@ const GEBIETE = {
         ],
         gegner: [],
         tueren: {
-          "4,7": { gebiet: "insel", bx: 2, by: 0, x: 32, y: 50 },
-          "5,7": { gebiet: "insel", bx: 2, by: 0, x: 32, y: 50 },
+          "4,7": { gebiet: "insel", bx: 1, by: 1, x: 32, y: 66 },
+          "5,7": { gebiet: "insel", bx: 1, by: 1, x: 32, y: 66 },
+        },
+      },
+    ]],
+  },
+
+  goldiesHaus: {
+    raster: [[
+      {
+        karte: [
+          "wwwwwwwwww",
+          "wrrbbbbbyw",
+          "wbbbbbbbyw",
+          "wbbbtbbbbw",
+          "wbbbbbbbbw",
+          "wtbbbbbbbw",
+          "wbbbbbbbbw",
+          "wwwweewwww",
+        ],
+        gegner: [],
+        tueren: {
+          "4,7": { gebiet: "insel", bx: 1, by: 1, x: 112, y: 66 },
+          "5,7": { gebiet: "insel", bx: 1, by: 1, x: 112, y: 66 },
         },
       },
     ]],
@@ -144,18 +182,18 @@ const GEBIETE = {
       {
         karte: [
           "wwwwwwwwww",
+          "wrrrbbrrrw",
+          "wbbbbbbbbw",
           "wttbbbbttw",
           "wbbbbbbbbw",
-          "wbbbtbbbbw",
-          "wbbbbbbbbw",
-          "wtbbbbbbtw",
+          "wbbbkbbbbw",
           "wbbbbbbbbw",
           "wwwweewwww",
         ],
         gegner: [],
         tueren: {
-          "4,7": { gebiet: "insel", bx: 2, by: 0, x: 112, y: 50 },
-          "5,7": { gebiet: "insel", bx: 2, by: 0, x: 112, y: 50 },
+          "4,7": { gebiet: "insel", bx: 2, by: 1, x: 64, y: 50 },
+          "5,7": { gebiet: "insel", bx: 2, by: 1, x: 64, y: 50 },
         },
       },
     ]],
@@ -202,4 +240,4 @@ const GEBIETE = {
 };
 
 // Hier beginnt ein neues Spiel
-const START = { gebiet: "insel", bx: 1, by: 0, x: 4 * 16, y: 3 * 16, richtung: "unten" };
+const START = { gebiet: "insel", bx: 1, by: 2, x: 3 * 16, y: 2 * 16, richtung: "unten" };
