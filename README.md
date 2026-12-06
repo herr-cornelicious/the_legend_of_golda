@@ -9,6 +9,7 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 - **Speichern (fertig):** Startbildschirm mit 3 Spielständen und Namenseingabe; speichert automatisch im Browser des Geräts (alle 5 Sekunden und bei wichtigen Ereignissen).
 - **Schritt 2 (fertig):** Welt aus mehreren Bildschirmen mit Scrollen. Start am Strand; darüber das Dorf (Goldas Haus, Goldies Haus, Labor des Professors); rechts der Hafen, von Nashorn-Wachen gesperrt; Dorfausgang nach Norden durch übergelaufene Kanalisation versperrt. Dahinter Lichtung, Wald und Höhle.
 - **Start:** Golda hat nur einen Spazierstock, noch keine Bomben.
+- **Dialoge & Szenen (fertig):** Textfelder, Figuren zum Ansprechen (A), Anfangsszene am Strand mit Dana, Goldie, Prof. Erle (gibt die Bomben), Nashorn-Wachen; Bett = Speichern, Kaffeevollautomat = Herzen auffüllen, Ortsschild Bievengeck.
 - Schritt 4: Truhen, Schlüssel, Türen und ein kleiner Dungeon
 - Schritt 5: Figuren mit Dialogen
 - Schritt 6: Feinschliff (Geräusche, Spielstand speichern)
@@ -28,5 +29,6 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 
 - `index.html` – die Seite mit dem Spielbildschirm
 - `style.css` – das Aussehen (Konsolen-Gehäuse, Knöpfe)
+- `texte.js` – **alle Dialoge** zum Ändern
 - `welt.js` – **alle Karten** (Insel, Häuser, Dungeons) zum Bearbeiten: Buchstaben = Kacheln, dazu Gegner und Türen
 - `game.js` – das eigentliche Spiel (Figuren, Steuerung, Kämpfe, Speichern)

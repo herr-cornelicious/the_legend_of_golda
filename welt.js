@@ -9,12 +9,14 @@
 //             h Dach  H Hauswand  D Haustür  K Felswand  L Höhleneingang
 //             N Nashorn-Wache  G übergelaufene Kanalbrühe  O Gullydeckel
 //   Drinnen:  w Wand  b Holzboden  e Ausgang (Fußmatte)  t Tisch  k Kessel
-//             y Bett  r Regal
+//             y Bett (speichern)  r Regal  c Kaffeevollautomat (Herzen)
+//   Schild:   s Ortsschild
 //   Dungeon:  x Mauer  d Steinboden  a Ausgang (Treppe)
 //
 //  art: "dungeon" = Dungeon (Steinboden unter Steinen usw.)
 //  "gegner": Liste von [Spalte, Zeile]
 //  "tueren": "Spalte,Zeile" der Tür -> wohin sie führt
+//  "figuren": Leute zum Ansprechen (A drücken). wenn: "intro" = erst nach der Anfangsszene
 // =====================================================
 
 const GEBIETE = {
@@ -70,7 +72,7 @@ const GEBIETE = {
             "ThhhOphhhT",
             "THDH.pHDHT",
             "T.pppppppp",
-            "TB...p.f.T",
+            "TB..sp.f.T",
             "T.f..p..BT",
             "TTTTTpTTTT",
           ],
@@ -139,7 +141,7 @@ const GEBIETE = {
         karte: [
           "wwwwwwwwww",
           "wybbbbbrrw",
-          "wybtbbbkbw",
+          "wybtbbbkcw",
           "wbbbbbbbbw",
           "wbbbbbbbbw",
           "wbbbbbbbbw",
@@ -151,6 +153,7 @@ const GEBIETE = {
           "4,7": { gebiet: "insel", bx: 1, by: 1, x: 32, y: 66 },
           "5,7": { gebiet: "insel", bx: 1, by: 1, x: 32, y: 66 },
         },
+        figuren: [{ id: "dana", s: 2, z: 4, bild: "dana1", spiegeln: true, wenn: "intro" }],
       },
     ]],
   },
@@ -173,6 +176,7 @@ const GEBIETE = {
           "4,7": { gebiet: "insel", bx: 1, by: 1, x: 112, y: 66 },
           "5,7": { gebiet: "insel", bx: 1, by: 1, x: 112, y: 66 },
         },
+        figuren: [{ id: "goldie", s: 6, z: 4, bild: "goldie" }],
       },
     ]],
   },
@@ -195,6 +199,7 @@ const GEBIETE = {
           "4,7": { gebiet: "insel", bx: 2, by: 1, x: 64, y: 50 },
           "5,7": { gebiet: "insel", bx: 2, by: 1, x: 64, y: 50 },
         },
+        figuren: [{ id: "erle", s: 5, z: 3, bild: "erle" }],
       },
     ]],
   },

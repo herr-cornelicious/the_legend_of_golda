@@ -10,6 +10,18 @@ Golda sammelt 8 Stoffe (aus jedem Dungeon einen) und braut daraus am Ende den gr
 
 Das Spiel ist eine liebevolle Parodie auf Link's Awakening, Pokémon, Gothic und Knights of the Old Republic. Humor auf zwei Ebenen: Slapstick fürs Kind, Anspielungen für die Erwachsenen.
 
+## Anfang des Spiels
+
+- Golda geht mit ihrem Hund **Dana** am Strand spazieren, nur mit einem Spazierstock.
+- Das Ereignis: Die Erde bebt, es riecht komisch, Matschlinge tauchen auf. Dana rennt vor Schreck in Goldas Haus und wartet dort.
+- Über dem Strand liegt das Dorf **Bievengeck** mit Goldas Haus, dem Haus der Nachbarin **Goldie** (Schildkröte) und dem Labor von **Prof. Erle** (Biber; Erle wie der Baum und der Erlenmeyerkolben).
+- Vom Rauch über dem Alchemistenschloss erzählen die Figuren.
+- Prof. Erle stattet Golda mit Gadgets aus (zuerst die Bomben).
+- Rechts vom Strand liegt der Hafen – Nashorn-Wachen der Behörde lassen niemanden durch (Lösung: später, nach Level 1).
+- Der zweite Dorfausgang ist zu, weil die Kanalisation übergelaufen ist.
+- In Goldas Haus: Bett = Speicherpunkt, Kaffeevollautomat = Herzen auffüllen.
+- Name der Insel: noch offen.
+
 ## Die 8 Dungeons
 
 | Nr | Dungeon | Gadget | Stoff | Echtes Experiment |
