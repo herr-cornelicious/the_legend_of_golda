@@ -44,7 +44,7 @@ body {
   display: block;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  background: #9bbc0f;
+  background: #e0f0c0;
   /* Größe wird per JavaScript in ganzen Vielfachen gesetzt */
 }
 
