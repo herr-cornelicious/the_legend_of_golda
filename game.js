@@ -973,7 +973,7 @@ function neuerSpielstand(name) {
 }
 
 function speichern() {
-  if (!spielstand || !golda || (modus !== "spiel" && modus !== "vorbei")) return;
+  if (platz < 0 || !spielstand || !golda || (modus !== "spiel" && modus !== "vorbei")) return;
   spielstand.herzen = golda.herzen > 0 ? golda.herzen : golda.maxHerzen;
   spielstand.maxHerzen = golda.maxHerzen;
   spielstand.taler = golda.taler;
@@ -1000,21 +1000,37 @@ function spielstandAnpassen(st) {
   if (!st.flags) st.flags = { intro: true };   // alte Spielstände überspringen die Anfangsszene
 }
 
+function neueGolda(st) {
+  return {
+    x: st.ort.x, y: st.ort.y,
+    richtung: st.ort.richtung || "unten",
+    schritt: 0, laeuft: false,
+    herzen: st.herzen, maxHerzen: st.maxHerzen,
+    taler: st.taler, bomben: st.bomben,
+    schlag: 0,                      // > 0 während der Stock schwingt
+    schutz: 60,                     // > 0 = kurz unverwundbar (blinkt)
+    stoss: { x: 0, y: 0, zeit: 0 }, // Rückstoß nach einem Treffer
+  };
+}
+
+// Anfangsszene nur anschauen (vom Startbildschirm aus) – es wird nichts gespeichert
+let introNurAnsehen = false;
+function introAnsehen() {
+  platz = -1;
+  spielstand = neuerSpielstand("GOLDA");
+  golda = neueGolda(spielstand);
+  betreteBildschirm(START.gebiet, START.bx, START.by);
+  introNurAnsehen = true;
+  modus = "spiel";
+  starteIntro();
+}
+
 function spielStarten(nr) {
   platz = nr;
   spielstand = staende[nr];
   spielstandAnpassen(spielstand);
   const o = spielstand.ort;
-  golda = {
-    x: o.x, y: o.y,
-    richtung: o.richtung || "unten",
-    schritt: 0, laeuft: false,
-    herzen: spielstand.herzen, maxHerzen: spielstand.maxHerzen,
-    taler: spielstand.taler, bomben: spielstand.bomben,
-    schlag: 0,                      // > 0 während das Schwert schwingt
-    schutz: 60,                     // > 0 = kurz unverwundbar (blinkt)
-    stoss: { x: 0, y: 0, zeit: 0 }, // Rückstoß nach einem Treffer
-  };
+  golda = neueGolda(spielstand);
   if (!bildschirm(o.gebiet, o.bx, o.by)) Object.assign(o, START);
   betreteBildschirm(o.gebiet, o.bx, o.by);
   if (!passt(golda.x, golda.y, GOLDA_FUSS)) {
@@ -1217,12 +1233,13 @@ function aktualisiereTitel() {
     else if (knopfB) loeschFrage = false;
     return;
   }
-  if (angetippt.oben) auswahl = (auswahl + 2) % 3;
-  if (angetippt.unten) auswahl = (auswahl + 1) % 3;
+  if (angetippt.oben) auswahl = (auswahl + 3) % 4;
+  if (angetippt.unten) auswahl = (auswahl + 1) % 4;
   if (knopfA || tasteEnter) {
-    if (staende[auswahl]) spielStarten(auswahl);
+    if (auswahl === 3) introAnsehen();
+    else if (staende[auswahl]) spielStarten(auswahl);
     else { eingabeName = ""; rasterPos = 0; modus = "name"; }
-  } else if (knopfB && staende[auswahl]) {
+  } else if (knopfB && auswahl < 3 && staende[auswahl]) {
     loeschFrage = true;
   }
 }
@@ -1428,7 +1445,13 @@ function aktualisiereSzene() {
   if (beben > 0) beben--;
   for (const p of puffs) p.zeit--;
   puffs = puffs.filter((p) => p.zeit > 0);
-  if (szene.nr >= szene.schritte.length) { szene = null; modus = "spiel"; speichern(); return; }
+  if (szene.nr >= szene.schritte.length) {
+    szene = null;
+    if (introNurAnsehen) { introNurAnsehen = false; spielstand = null; modus = "titel"; return; }
+    modus = "spiel";
+    speichern();
+    return;
+  }
   const s = szene.schritte[szene.nr];
   const erstesMal = !szene.gestartet;
   szene.gestartet = true;
@@ -1943,10 +1966,10 @@ function zeichneTitel() {
   ctx.fillRect(0, 0, BREITE, HOEHE);
   zeichneTextMitte("THE LEGEND OF", 6, 2);
   zeichneTextMitte("GOLDA", 16, 3, 2);
-  ctx.drawImage(FERTIG.goldaUnten, 64, 33, 32, 32);
+  ctx.drawImage(FERTIG.goldaUnten, 64, 31, 32, 32);
 
   for (let i = 0; i < 3; i++) {
-    const y = 70 + i * 17;
+    const y = 66 + i * 16;
     const st = staende[i];
     ctx.fillStyle = FARBEN[i === auswahl ? 3 : 1];
     ctx.fillRect(14, y, 132, 14);
@@ -1969,8 +1992,17 @@ function zeichneTitel() {
       zeichneText("- NEU -", 28, y + 4, 2);
     }
   }
-  const hinweis = loeschFrage ? "" : staende[auswahl] ? "A: SPIELEN  B: LÖSCHEN" : "A: NEUES SPIEL";
-  zeichneTextMitte(hinweis, 128, 2);
+  // Intro ansehen
+  const iy = 116;
+  ctx.fillStyle = FARBEN[auswahl === 3 ? 3 : 1];
+  ctx.fillRect(40, iy, 80, 12);
+  ctx.fillStyle = FARBEN[0];
+  ctx.fillRect(41, iy + 1, 78, 10);
+  if (auswahl === 3 && Math.floor(bildZaehler / 20) % 3 !== 0) zeichneText(">", 44, iy + 3);
+  zeichneTextMitte("INTRO", iy + 3, 3);
+
+  const hinweis = loeschFrage ? "" : auswahl === 3 ? "A: INTRO ANSEHEN" : staende[auswahl] ? "A: SPIELEN  B: LÖSCHEN" : "A: NEUES SPIEL";
+  zeichneTextMitte(hinweis, 133, 2);
 }
 
 // ---------- Namenseingabe ----------

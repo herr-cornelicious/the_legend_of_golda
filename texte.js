@@ -89,6 +89,6 @@ const TEXTE = {
   ],
   schild: [
     "BIEVENGECK",
-    "Bitte die Matschlinge nicht füttern.",
+    "Hier ist die Welt noch in Ordnung.",
   ],
 };
