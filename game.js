@@ -532,22 +532,30 @@ const SCHRIFT = {
   9: [0x06,0x49,0x49,0x29,0x1E],
   "!": [0x00,0x00,0x5F,0x00,0x00], ".": [0x00,0x60,0x60,0x00,0x00], ":": [0x00,0x36,0x36,0x00,0x00],
   "-": [0x08,0x08,0x08,0x08,0x08], "?": [0x02,0x01,0x51,0x09,0x06], ",": [0x00,0x50,0x30,0x00,0x00],
+  "Ä": [0x78,0x15,0x14,0x15,0x78], "Ö": [0x38,0x45,0x44,0x45,0x38], "Ü": [0x3C,0x41,0x40,0x41,0x3C],
+  "=": [0x14,0x14,0x14,0x14,0x14],
+  "<": [0x08,0x14,0x22,0x41,0x00], ">": [0x00,0x41,0x22,0x14,0x08], "_": [0x40,0x40,0x40,0x40,0x40],
   " ": [0,0,0,0,0],
 };
 
-function zeichneText(text, x, y, farbe = 3) {
+function zeichneText(text, x, y, farbe = 3, groesse = 1) {
   ctx.fillStyle = FARBEN[farbe];
   text = text.toUpperCase();
   for (let i = 0; i < text.length; i++) {
     const spalten = SCHRIFT[text[i]] || SCHRIFT[" "];
     for (let sx = 0; sx < 5; sx++) {
       for (let sy = 0; sy < 7; sy++) {
-        if (spalten[sx] & (1 << sy)) ctx.fillRect(x + i * 6 + sx, y + sy, 1, 1);
+        if (spalten[sx] & (1 << sy)) {
+          ctx.fillRect(x + (i * 6 + sx) * groesse, y + sy * groesse, groesse, groesse);
+        }
       }
     }
   }
 }
-function textBreite(text) { return text.length * 6 - 1; }
+function textBreite(text, groesse = 1) { return (text.length * 6 - 1) * groesse; }
+function zeichneTextMitte(text, y, farbe = 3, groesse = 1) {
+  zeichneText(text, Math.round((BREITE - textBreite(text, groesse)) / 2), y, farbe, groesse);
+}
 
 // =====================================================
 //  KARTE
@@ -611,20 +619,78 @@ const RICHTUNG = {
   links: { x: -1, y: 0, winkel: -Math.PI / 2 },
 };
 
-let golda, gegner, bomben, explosionen, puffs, sachen, bildZaehler, spielVorbei;
+// modus: "titel" (Spielstand wählen), "name" (Namen eingeben), "spiel", "vorbei" (Game Over)
+let modus = "titel";
+let golda, gegner, bomben, explosionen, puffs, sachen, bildZaehler = 0;
 
-function neuesSpiel() {
-  karte = KARTE_START.map((z) => z.split(""));
-  golda = {
-    x: 4 * KACHEL, y: 3 * KACHEL,
-    richtung: "unten",
-    schritt: 0, laeuft: false,
-    herzen: 6, maxHerzen: 6,        // in halben Herzen: 6 = 3 volle Herzen
+// =====================================================
+//  SPEICHERN (im Browser des Geräts, 3 Spielstände)
+// =====================================================
+const SPEICHER_SCHLUESSEL = "legend-of-golda-spielstaende";
+const RAUM = "start";        // Name des Bildschirms – später gibt es mehrere
+
+function ladeAlleStaende() {
+  try {
+    const liste = JSON.parse(localStorage.getItem(SPEICHER_SCHLUESSEL));
+    if (Array.isArray(liste) && liste.length === 3) return liste;
+  } catch (e) { /* kein Speicher verfügbar */ }
+  return [null, null, null];
+}
+function schreibeAlleStaende() {
+  try { localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify(staende)); } catch (e) { /* egal */ }
+}
+
+let staende = ladeAlleStaende();
+let platz = 0;          // welcher der 3 Spielstände gerade gespielt wird
+let spielstand = null;  // der gerade gespielte Spielstand
+
+function neuerSpielstand(name) {
+  return {
+    name,
+    herzen: 6, maxHerzen: 6,   // in halben Herzen: 6 = 3 volle Herzen
     taler: 0, bomben: 10,
+    zutaten: [],               // gefundene Stoffe für den großen Trank (kommt später)
+    gesprengt: [],             // z. B. "start:8:1" = gesprengter Stein in Raum "start"
+    ort: { raum: RAUM, x: 4 * KACHEL, y: 3 * KACHEL, richtung: "unten" },
+  };
+}
+
+function speichern() {
+  if (!spielstand || (modus !== "spiel" && modus !== "vorbei")) return;
+  spielstand.herzen = golda.herzen > 0 ? golda.herzen : golda.maxHerzen;
+  spielstand.maxHerzen = golda.maxHerzen;
+  spielstand.taler = golda.taler;
+  spielstand.bomben = golda.bomben;
+  if (golda.herzen > 0) {
+    spielstand.ort = { raum: RAUM, x: golda.x, y: golda.y, richtung: golda.richtung };
+  }
+  staende[platz] = spielstand;
+  schreibeAlleStaende();
+}
+// Auch speichern, wenn das Spiel geschlossen oder weggewischt wird
+window.addEventListener("pagehide", speichern);
+document.addEventListener("visibilitychange", () => { if (document.hidden) speichern(); });
+
+function spielStarten(nr) {
+  platz = nr;
+  spielstand = staende[nr];
+  karte = KARTE_START.map((z) => z.split(""));
+  for (const eintrag of spielstand.gesprengt) {
+    const [raum, s, z] = eintrag.split(":");
+    if (raum === RAUM) setzeKachel(Number(s), Number(z), "p");
+  }
+  const ort = spielstand.ort;
+  golda = {
+    x: ort.x, y: ort.y,
+    richtung: ort.richtung || "unten",
+    schritt: 0, laeuft: false,
+    herzen: spielstand.herzen, maxHerzen: spielstand.maxHerzen,
+    taler: spielstand.taler, bomben: spielstand.bomben,
     schlag: 0,                      // > 0 während das Schwert schwingt
-    schutz: 0,                      // > 0 = kurz unverwundbar (blinkt)
+    schutz: 60,                     // > 0 = kurz unverwundbar (blinkt)
     stoss: { x: 0, y: 0, zeit: 0 }, // Rückstoß nach einem Treffer
   };
+  if (!passt(golda.x, golda.y, GOLDA_FUSS)) { golda.x = 4 * KACHEL; golda.y = 3 * KACHEL; }
   gegner = [
     neuerMatschling(7, 1),
     neuerMatschling(2, 5),
@@ -634,8 +700,8 @@ function neuesSpiel() {
   explosionen = [];
   puffs = [];
   sachen = [];   // Herzen, Taler, Bomben zum Aufsammeln
-  bildZaehler = 0;
-  spielVorbei = false;
+  modus = "spiel";
+  speichern();
 }
 
 function neuerMatschling(s, z) {
@@ -660,13 +726,25 @@ const TASTEN = {
   ArrowRight: "rechts", KeyD: "rechts",
 };
 let knopfA = false, knopfB = false;   // werden einmal pro Druck ausgelöst
+let tasteEnter = false;
+const angetippt = { oben: false, unten: false, links: false, rechts: false }; // für Menüs
+let getippt = [];                     // Buchstaben von der Tastatur (Namenseingabe)
 
 window.addEventListener("keydown", (e) => {
+  // Bei der Namenseingabe darf man auch einfach tippen
+  if (modus === "name" && !e.ctrlKey && !e.metaKey) {
+    if (/^[a-zäöüA-ZÄÖÜ]$/.test(e.key)) { getippt.push(e.key.toUpperCase()); e.preventDefault(); return; }
+    if (e.key === "Backspace") { getippt.push("<"); e.preventDefault(); return; }
+  }
   const r = TASTEN[e.code];
-  if (r) { gedrueckt[r] = true; e.preventDefault(); return; }
+  if (r) {
+    if (!e.repeat) angetippt[r] = true;
+    gedrueckt[r] = true; e.preventDefault(); return;
+  }
   if (e.repeat) return;
   if (e.code === "Space" || e.code === "KeyJ") { knopfA = true; e.preventDefault(); }
   if (e.code === "KeyK" || e.code === "KeyX") { knopfB = true; e.preventDefault(); }
+  if (e.code === "Enter") { tasteEnter = true; e.preventDefault(); }
 });
 window.addEventListener("keyup", (e) => {
   const r = TASTEN[e.code];
@@ -684,10 +762,11 @@ function kreuzAuswerten(e) {
   const dx = e.clientX - (r.left + r.width / 2);
   const dy = e.clientY - (r.top + r.height / 2);
   const tot = r.width * 0.12;
-  gedrueckt.links = dx < -tot;
-  gedrueckt.rechts = dx > tot;
-  gedrueckt.oben = dy < -tot;
-  gedrueckt.unten = dy > tot;
+  const neu = { links: dx < -tot, rechts: dx > tot, oben: dy < -tot, unten: dy > tot };
+  for (const k in neu) {
+    if (neu[k] && !gedrueckt[k]) angetippt[k] = true;
+    gedrueckt[k] = neu[k];
+  }
 }
 function kreuzLoslassen() {
   kreuzFinger = null;
@@ -746,14 +825,14 @@ function vielleichtBeute(x, y, chance) {
 }
 
 function goldaGetroffen(schaden, vonX, vonY) {
-  if (golda.schutz > 0 || spielVorbei) return;
+  if (golda.schutz > 0 || modus !== "spiel") return;
   golda.herzen = Math.max(0, golda.herzen - schaden);
   golda.schutz = 60;
   golda.schlag = 0;
   const dx = golda.x - vonX, dy = golda.y - vonY;
   const len = Math.hypot(dx, dy) || 1;
   golda.stoss = { x: (dx / len) * 2, y: (dy / len) * 2, zeit: 10 };
-  if (golda.herzen === 0) spielVorbei = true;
+  if (golda.herzen === 0) { modus = "vorbei"; speichern(); }
 }
 
 function gegnerGetroffen(g, schaden, richtX, richtY) {
@@ -769,12 +848,86 @@ function gegnerGetroffen(g, schaden, richtX, richtY) {
 function aktualisieren() {
   bildZaehler++;
 
-  if (spielVorbei) {
-    if (knopfA) neuesSpiel();
-    knopfA = knopfB = false;
+  if (modus === "titel") aktualisiereTitel();
+  else if (modus === "name") aktualisiereNamensEingabe();
+  else if (modus === "vorbei") {
+    // Weiter vom letzten Speicherpunkt, mit vollen Herzen
+    if (knopfA || tasteEnter) {
+      staende[platz].herzen = staende[platz].maxHerzen;
+      spielStarten(platz);
+    }
+  } else aktualisiereSpiel();
+
+  knopfA = knopfB = tasteEnter = false;
+  for (const k in angetippt) angetippt[k] = false;
+  getippt = [];
+}
+
+// ---------- Startbildschirm: Spielstand wählen ----------
+let auswahl = 0;
+let loeschFrage = false;
+
+function aktualisiereTitel() {
+  if (loeschFrage) {
+    if (knopfA || tasteEnter) { staende[auswahl] = null; schreibeAlleStaende(); loeschFrage = false; }
+    else if (knopfB) loeschFrage = false;
     return;
   }
+  if (angetippt.oben) auswahl = (auswahl + 2) % 3;
+  if (angetippt.unten) auswahl = (auswahl + 1) % 3;
+  if (knopfA || tasteEnter) {
+    if (staende[auswahl]) spielStarten(auswahl);
+    else { eingabeName = ""; rasterPos = 0; modus = "name"; }
+  } else if (knopfB && staende[auswahl]) {
+    loeschFrage = true;
+  }
+}
 
+// ---------- Namenseingabe ----------
+const ZEICHEN = "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".split("").concat(["<", "OK"]);
+const RASTER_SPALTEN = 8;
+const NAME_MAX = 8;
+let eingabeName = "";
+let rasterPos = 0;
+
+function nameFertig() {
+  if (eingabeName.length === 0) return;
+  staende[auswahl] = neuerSpielstand(eingabeName);
+  schreibeAlleStaende();
+  spielStarten(auswahl);
+}
+
+function aktualisiereNamensEingabe() {
+  for (const b of getippt) {
+    if (b === "<") eingabeName = eingabeName.slice(0, -1);
+    else if (eingabeName.length < NAME_MAX) eingabeName += b;
+  }
+  if (tasteEnter) { nameFertig(); return; }
+
+  let s = rasterPos % RASTER_SPALTEN, z = Math.floor(rasterPos / RASTER_SPALTEN);
+  const zeilen = Math.ceil(ZEICHEN.length / RASTER_SPALTEN);
+  if (angetippt.links) s = (s + RASTER_SPALTEN - 1) % RASTER_SPALTEN;
+  if (angetippt.rechts) s = (s + 1) % RASTER_SPALTEN;
+  if (angetippt.oben) z = (z + zeilen - 1) % zeilen;
+  if (angetippt.unten) z = (z + 1) % zeilen;
+  rasterPos = Math.min(z * RASTER_SPALTEN + s, ZEICHEN.length - 1);
+
+  if (knopfA) {
+    const zeichen = ZEICHEN[rasterPos];
+    if (zeichen === "OK") nameFertig();
+    else if (zeichen === "<") eingabeName = eingabeName.slice(0, -1);
+    else if (eingabeName.length < NAME_MAX) eingabeName += zeichen;
+  } else if (knopfB) {
+    if (eingabeName.length > 0) eingabeName = eingabeName.slice(0, -1);
+    else modus = "titel";
+  }
+}
+
+// ---------- Das eigentliche Spiel ----------
+let speicherUhr = 0;
+
+function aktualisiereSpiel() {
+  if (tasteEnter) knopfA = true;
   aktualisiereGolda();
   aktualisiereBomben();
   aktualisiereGegner();
@@ -785,7 +938,8 @@ function aktualisieren() {
   for (const e of explosionen) e.zeit--;
   explosionen = explosionen.filter((e) => e.zeit > 0);
 
-  knopfA = knopfB = false;
+  // Alle 5 Sekunden automatisch speichern
+  if (++speicherUhr >= 300) { speicherUhr = 0; speichern(); }
 }
 
 function aktualisiereGolda() {
@@ -895,6 +1049,8 @@ function explodiere(cx, cy) {
       if (d > RADIUS + 4) continue;
       if (k.sprengbar) {
         setzeKachel(s, z, "p");
+        spielstand.gesprengt.push(RAUM + ":" + s + ":" + z);
+        speichern();
         // Belohnung: ein kleiner Schatz!
         for (let i = 0; i < 3; i++) {
           sachen.push({ art: "taler", x: s * KACHEL + 4 + (i - 1) * 6, y: z * KACHEL + 4, zeit: 600 });
@@ -1094,12 +1250,78 @@ function zeichneLeiste() {
   }
 }
 
+// ---------- Startbildschirm ----------
+function zeichneTitel() {
+  ctx.fillStyle = FARBEN[0];
+  ctx.fillRect(0, 0, BREITE, HOEHE);
+  zeichneTextMitte("THE LEGEND OF", 6, 2);
+  zeichneTextMitte("GOLDA", 16, 3, 2);
+  ctx.drawImage(FERTIG.goldaUnten, 64, 33, 32, 32);
+
+  for (let i = 0; i < 3; i++) {
+    const y = 70 + i * 17;
+    const st = staende[i];
+    ctx.fillStyle = FARBEN[i === auswahl ? 3 : 1];
+    ctx.fillRect(14, y, 132, 14);
+    ctx.fillStyle = FARBEN[0];
+    ctx.fillRect(15, y + 1, 130, 12);
+    if (i === auswahl && Math.floor(bildZaehler / 20) % 3 !== 0) zeichneText(">", 18, y + 4);
+
+    if (i === auswahl && loeschFrage) {
+      zeichneText("WEG? A:JA B:NEIN", 28, y + 4, 3);
+    } else if (st) {
+      zeichneText(st.name, 28, y + 4);
+      // Herzen des Spielstands
+      const anzahl = st.maxHerzen / 2;
+      for (let h = 0; h < anzahl; h++) {
+        const rest = st.herzen - h * 2;
+        const bild = rest >= 2 ? "herz" : rest === 1 ? "herzHalb" : "herzLeer";
+        ctx.drawImage(FERTIG[bild], 142 - (anzahl - h) * 9, y + 4);
+      }
+    } else {
+      zeichneText("- NEU -", 28, y + 4, 2);
+    }
+  }
+  const hinweis = loeschFrage ? "" : staende[auswahl] ? "A: SPIELEN  B: LÖSCHEN" : "A: NEUES SPIEL";
+  zeichneTextMitte(hinweis, 128, 2);
+}
+
+// ---------- Namenseingabe ----------
+function zeichneNamensEingabe() {
+  ctx.fillStyle = FARBEN[0];
+  ctx.fillRect(0, 0, BREITE, HOEHE);
+  zeichneTextMitte("WIE HEISST DU?", 6, 3);
+
+  ctx.fillStyle = FARBEN[3];
+  ctx.fillRect(40, 18, 80, 15);
+  ctx.fillStyle = FARBEN[0];
+  ctx.fillRect(41, 19, 78, 13);
+  const strich = eingabeName.length < NAME_MAX && Math.floor(bildZaehler / 20) % 2 === 0 ? "_" : "";
+  zeichneText(eingabeName + strich, 44, 22);
+
+  const x0 = 16, y0 = 42;
+  for (let i = 0; i < ZEICHEN.length; i++) {
+    const s = i % RASTER_SPALTEN, z = Math.floor(i / RASTER_SPALTEN);
+    const x = x0 + s * 16, y = y0 + z * 15;
+    const zeichen = ZEICHEN[i];
+    const gewaehlt = i === rasterPos;
+    if (gewaehlt) {
+      ctx.fillStyle = FARBEN[3];
+      ctx.fillRect(x, y, zeichen === "OK" ? 17 : 15, 13);
+    }
+    const tx = zeichen === "OK" ? x + 3 : x + 5;
+    zeichneText(zeichen, tx, y + 3, gewaehlt ? 0 : 3);
+  }
+  zeichneTextMitte("A: WÄHLEN  B: ZURÜCK", 112, 2);
+  zeichneTextMitte("OK = FERTIG", 124, 2);
+}
+
 function zeichneSpielVorbei() {
   ctx.fillStyle = FARBEN[3];
   ctx.fillRect(20, 44, 120, 40);
   ctx.fillStyle = FARBEN[0];
   ctx.fillRect(22, 46, 116, 36);
-  const t1 = "GAME OVER", t2 = "A: NOCHMAL";
+  const t1 = "GAME OVER", t2 = "A: WEITER";
   zeichneText(t1, Math.round((BREITE - textBreite(t1)) / 2), 52);
   if (Math.floor(bildZaehler / 30) % 2 === 0) {
     zeichneText(t2, Math.round((BREITE - textBreite(t2)) / 2), 66, 2);
@@ -1107,6 +1329,8 @@ function zeichneSpielVorbei() {
 }
 
 function zeichnen() {
+  if (modus === "titel") { zeichneTitel(); return; }
+  if (modus === "name") { zeichneNamensEingabe(); return; }
   zeichneKarte();
   zeichneSachen();
   zeichneBomben();
@@ -1115,7 +1339,7 @@ function zeichnen() {
   zeichneSchwert();
   zeichneEffekte();
   zeichneLeiste();
-  if (spielVorbei) zeichneSpielVorbei();
+  if (modus === "vorbei") zeichneSpielVorbei();
 }
 
 // =====================================================
@@ -1132,8 +1356,6 @@ function groesseAnpassen() {
 }
 window.addEventListener("resize", groesseAnpassen);
 groesseAnpassen();
-
-neuesSpiel();
 
 let letzteZeit = performance.now();
 let rest = 0;

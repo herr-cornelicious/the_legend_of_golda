@@ -6,6 +6,7 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 
 - **Schritt 1 (fertig):** Golda (Schildkröte mit Irokese und Kapuzenmantel) läuft über den ersten Bildschirm.
 - **Schritt 3 (fertig):** Schwert (A), Bomben (B), Matschlinge als Gegner, Herzen, Taler, Büsche zum Abschneiden, rissige Steine zum Sprengen, Game Over.
+- **Speichern (fertig):** Startbildschirm mit 3 Spielständen und Namenseingabe; speichert automatisch im Browser des Geräts (alle 5 Sekunden und bei wichtigen Ereignissen).
 - Schritt 2: Mehrere Bildschirme, die am Rand weiterscrollen
 - Schritt 4: Truhen, Schlüssel, Türen und ein kleiner Dungeon
 - Schritt 5: Figuren mit Dialogen
