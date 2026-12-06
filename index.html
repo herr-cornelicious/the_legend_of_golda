@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>The Legend of Golda</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="konsole">
+    <div class="bildschirm-rahmen">
+      <canvas id="spiel" width="160" height="144"></canvas>
+    </div>
+    <div class="logo">THE LEGEND OF GOLDA</div>
+
+    <!-- Touch-Steuerung (erscheint auf Tablet/Handy) -->
+    <div class="steuerung">
+      <div class="steuerkreuz" id="steuerkreuz">
+        <div class="kreuz-h"></div>
+        <div class="kreuz-v"></div>
+      </div>
+      <div class="knoepfe">
+        <button class="knopf" id="knopf-b">B</button>
+        <button class="knopf" id="knopf-a">A</button>
+      </div>
+    </div>
+
+    <p class="hinweis">Steuerung: Pfeiltasten oder W A S D</p>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
