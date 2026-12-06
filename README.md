@@ -4,17 +4,21 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 
 ## Stand
 
-- **Schritt 1 (fertig):** Die Spielfigur läuft über den ersten Bildschirm, Bäume, Steine und Wasser sind Hindernisse.
+- **Schritt 1 (fertig):** Golda (Schildkröte mit Irokese und Kapuzenmantel) läuft über den ersten Bildschirm.
+- **Schritt 3 (fertig):** Schwert (A), Bomben (B), Matschlinge als Gegner, Herzen, Taler, Büsche zum Abschneiden, rissige Steine zum Sprengen, Game Over.
 - Schritt 2: Mehrere Bildschirme, die am Rand weiterscrollen
-- Schritt 3: Schwert, Gegner und Herzen
 - Schritt 4: Truhen, Schlüssel, Türen und ein kleiner Dungeon
 - Schritt 5: Figuren mit Dialogen
 - Schritt 6: Feinschliff (Geräusche, Spielstand speichern)
 
 ## Steuerung
 
-- Computer: Pfeiltasten oder W A S D
-- Tablet/Handy: Steuerkreuz auf dem Bildschirm
+- Computer: Pfeiltasten oder W A S D, Schwert = Leertaste oder J, Bombe = K
+- Tablet/Handy: Steuerkreuz, A = Schwert, B = Bombe
+
+## Ideen für später
+
+- Steampunk-Elemente (Zahnräder, Dampfmaschinen, mechanische Gadgets)
 
 ## Dateien
 

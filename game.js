@@ -1,16 +1,16 @@
 // =====================================================
-//  THE LEGEND OF GOLDA – Schritt 1
-//  Eine Spielfigur läuft über den ersten Bildschirm.
+//  THE LEGEND OF GOLDA
+//  Schritt 1: Golda läuft über den ersten Bildschirm
+//  Schritt 3: Schwert, Gegner, Herzen, Bomben, Büsche
 // =====================================================
 
 // ---------- Grundeinstellungen ----------
 const BREITE = 160;          // Bildschirm wie beim Game Boy: 160 x 144 Pixel
 const HOEHE = 144;
 const KACHEL = 16;           // eine Kachel = 16 x 16 Pixel
-const SPALTEN = 10;          // 10 Kacheln breit
-const ZEILEN = 8;            // 8 Kacheln hoch (unten bleibt Platz für die Leiste)
-const LEISTE = 16;           // Höhe der Anzeige unten (Herzen usw.)
-const TEMPO = 1;             // Pixel pro Bild (60 Bilder pro Sekunde)
+const SPALTEN = 10;
+const ZEILEN = 8;            // 8 Kachelreihen Spielfeld, darunter die Leiste
+const TEMPO = 1;             // Goldas Lauftempo (Pixel pro Bild, 60 Bilder/Sek.)
 
 // Die vier Grüntöne des alten Game Boy (0 = hellster, 3 = dunkelster)
 const FARBEN = ["#9bbc0f", "#8bac0f", "#306230", "#0f380f"];
@@ -19,123 +19,296 @@ const canvas = document.getElementById("spiel");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-// ---------- Pixelbilder (Sprites) ----------
-// "." = durchsichtig, 0-3 = Farbe aus FARBEN
-
+// =====================================================
+//  PIXELBILDER  ("." = durchsichtig, 0–3 = Farbe)
+// =====================================================
 const BILDER = {
-  // --- Held: nach unten schauen ---
-  heldUnten: [
-    "......3333......",
-    "....33222233....",
+  // ---------- GOLDA, die Schildkröte ----------
+  // Grüner Irokese schaut oben aus der Kapuze, Mantel, Panzer auf dem Rücken
+  goldaUnten: [
+    ".......33.......",
+    "......3113......",
+    "......3113......",
+    "....33311333....",
     "...3222222223...",
-    "..322222222223..",
-    "..333333333333..",
-    "..300000000003..",
-    "..300300003003..",
-    "..300000000003..",
-    "...3000330003...",
-    "....33333333....",
-    "...3222222223...",
-    "..323222222323..",
-    "..303222222303..",
-    "...3222222223...",
-    "....322..223....",
-    "....333..333....",
+    "..322111111223..",
+    "..321031130123..",
+    "..322113311223..",
+    "...3221111223...",
+    "..323333333323..",
+    ".32222222222223.",
+    ".31222222222213.",
+    ".32222222222223.",
+    ".32222222222223.",
+    "..333311113333..",
+    "....311..113....",
   ],
-  heldUntenLauf: [
-    "......3333......",
-    "....33222233....",
+  goldaUntenLauf: [
+    ".......33.......",
+    "......3113......",
+    "......3113......",
+    "....33311333....",
     "...3222222223...",
-    "..322222222223..",
-    "..333333333333..",
-    "..300000000003..",
-    "..300300003003..",
-    "..300000000003..",
-    "...3000330003...",
-    "....33333333....",
-    "...3222222223...",
-    "..323222222323..",
-    "..303222222303..",
-    "...3222222223...",
-    "....322..33.....",
-    "....333.........",
+    "..322111111223..",
+    "..321031130123..",
+    "..322113311223..",
+    "...3221111223...",
+    "..323333333323..",
+    ".32222222222223.",
+    ".31222222222213.",
+    ".32222222222223.",
+    ".32222222222223.",
+    "..333311113333..",
+    "....311...33....",
   ],
-  // --- Held: nach oben schauen ---
-  heldOben: [
-    "......3333......",
-    "....33222233....",
-    "...3222222223...",
+  goldaOben: [
+    ".......33.......",
+    "......3113......",
+    "......3113......",
+    "....33311333....",
+    "...3222112223...",
+    "..322221122223..",
     "..322222222223..",
-    "..333333333333..",
-    "..322222222223..",
-    "..322222222223..",
     "..322222222223..",
     "...3222222223...",
-    "....33333333....",
-    "...3222222223...",
-    "..323222222323..",
-    "..303222222303..",
-    "...3222222223...",
-    "....322..223....",
-    "....333..333....",
+    "..323333333323..",
+    ".32223111132223.",
+    ".31231111113213.",
+    ".32231111113223.",
+    ".32223111132223.",
+    "..333311113333..",
+    "....311..113....",
   ],
-  heldObenLauf: [
-    "......3333......",
-    "....33222233....",
-    "...3222222223...",
+  goldaObenLauf: [
+    ".......33.......",
+    "......3113......",
+    "......3113......",
+    "....33311333....",
+    "...3222112223...",
+    "..322221122223..",
     "..322222222223..",
-    "..333333333333..",
-    "..322222222223..",
-    "..322222222223..",
     "..322222222223..",
     "...3222222223...",
-    "....33333333....",
-    "...3222222223...",
-    "..323222222323..",
-    "..303222222303..",
-    "...3222222223...",
-    "....322..33.....",
-    "....333.........",
+    "..323333333323..",
+    ".32223111132223.",
+    ".31231111113213.",
+    ".32231111113223.",
+    ".32223111132223.",
+    "..333311113333..",
+    "....311...33....",
   ],
-  // --- Held: nach rechts schauen (für links wird gespiegelt) ---
-  heldSeite: [
-    ".....3333.......",
-    "...33222233.....",
-    "..3222222223....",
-    "..32222222223...",
-    "..333333333333..",
-    "..32200000003...",
-    "..32200003003...",
-    "..32000000003...",
-    "...300000033....",
-    "....3333333.....",
-    "...32222223.....",
-    "...322332223....",
-    "...322303223....",
-    "...32222223.....",
-    "....32223.......",
-    "....3333........",
+  goldaSeite: [
+    "......33........",
+    ".....3113.......",
+    ".....3113.......",
+    "....3311333.....",
+    "...322222223....",
+    "..32222111113...",
+    "..32221110313...",
+    "..32221111333...",
+    "...322211113....",
+    "..3233333333....",
+    ".3132222222223..",
+    ".3113222221223..",
+    ".3113222222223..",
+    ".3132222222223..",
+    "..3333111133....",
+    "....311.113.....",
   ],
-  heldSeiteLauf: [
-    ".....3333.......",
-    "...33222233.....",
-    "..3222222223....",
-    "..32222222223...",
-    "..333333333333..",
-    "..32200000003...",
-    "..32200003003...",
-    "..32000000003...",
-    "...300000033....",
-    "....3333333.....",
-    "...32222223.....",
-    "...322332223....",
-    "...322303223....",
-    "...32222223.....",
-    "...322..223.....",
-    "...333..333.....",
+  goldaSeiteLauf: [
+    "......33........",
+    ".....3113.......",
+    ".....3113.......",
+    "....3311333.....",
+    "...322222223....",
+    "..32222111113...",
+    "..32221110313...",
+    "..32221111333...",
+    "...322211113....",
+    "..3233333333....",
+    ".3132222222223..",
+    ".3113222221223..",
+    ".3113222222223..",
+    ".3132222222223..",
+    "..3333111133....",
+    "...311...113....",
   ],
 
-  // --- Kacheln der Landschaft ---
+  // ---------- Schwert ----------
+  schwertGerade: [
+    ".......33.......",
+    "......3003......",
+    "......3003......",
+    "......3003......",
+    "......3003......",
+    "......3003......",
+    "......3003......",
+    "......3003......",
+    "......3003......",
+    "....33333333....",
+    "....32222223....",
+    "....33333333....",
+    "......3223......",
+    "......3223......",
+    "......3223......",
+    ".......33.......",
+  ],
+  schwertSchraeg: [
+    "............333.",
+    "...........3003.",
+    "..........3003..",
+    ".........3003...",
+    "........3003....",
+    ".......3003.....",
+    "......3003......",
+    "..3..3003.......",
+    "..33.303........",
+    "...3333.........",
+    "..32333.........",
+    ".3223..3........",
+    "3223............",
+    "333.............",
+    "................",
+    "................",
+  ],
+
+  // ---------- Gegner: Matschling ----------
+  matsch1: [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "......3333......",
+    "....33222233....",
+    "...3222222223...",
+    "..322222222223..",
+    "..320022220023..",
+    "..320322223023..",
+    ".32222222222223.",
+    ".32222222222223.",
+    ".32222111122223.",
+    "..333333333333..",
+  ],
+  matsch2: [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "....33333333....",
+    "..332222222233..",
+    ".32200222200223.",
+    ".32203222230223.",
+    "3222222222222223",
+    "3222222222222223",
+    "3222211111122223",
+    ".33333333333333.",
+  ],
+
+  // ---------- Gadgets & Effekte ----------
+  bombe: [
+    "..........3.3...",
+    "...........3....",
+    "..........3.3...",
+    ".........3......",
+    "........3.......",
+    ".....333333.....",
+    "....33333333....",
+    "...3300333333...",
+    "...3303333333...",
+    "...3333333333...",
+    "...3333333333...",
+    "...3333333333...",
+    "....33333333....",
+    ".....333333.....",
+    "................",
+    "................",
+  ],
+  puff: [
+    "................",
+    "...3........3...",
+    "....3......3....",
+    ".....3....3.....",
+    "................",
+    "......3333......",
+    ".....300003.....",
+    "33..30000003..33",
+    ".....300003.....",
+    "......3333......",
+    "................",
+    ".....3....3.....",
+    "....3......3....",
+    "...3........3...",
+    "................",
+    "................",
+  ],
+  taler: [
+    "..3333..",
+    ".300113.",
+    "30011123",
+    "30111123",
+    "30111123",
+    "31111223",
+    ".312223.",
+    "..3333..",
+  ],
+  herz: [
+    ".33.33..",
+    "3223223.",
+    "3222223.",
+    "3222223.",
+    ".32223..",
+    "..323...",
+    "...3....",
+    "........",
+  ],
+  herzHalb: [
+    ".33.33..",
+    "3223003.",
+    "3222003.",
+    "3222003.",
+    ".32203..",
+    "..303...",
+    "...3....",
+    "........",
+  ],
+  herzLeer: [
+    ".33.33..",
+    "3003003.",
+    "3000003.",
+    "3000003.",
+    ".30003..",
+    "..303...",
+    "...3....",
+    "........",
+  ],
+  iconBombe: [
+    ".....3.3",
+    "......3.",
+    "..3333..",
+    ".303333.",
+    ".333333.",
+    ".333333.",
+    "..3333..",
+    "........",
+  ],
+  iconSchwert: [
+    "......33",
+    ".....303",
+    "....303.",
+    "...303..",
+    "3.303...",
+    ".333....",
+    ".33.....",
+    "3..3....",
+  ],
+
+  // ---------- Landschaft ----------
   gras: [
     "0000000000000000",
     "0000000000000000",
@@ -190,6 +363,24 @@ const BILDER = {
     ".....331133.....",
     "....33333333....",
   ],
+  busch: [
+    "...3333..3333...",
+    "..322223322223..",
+    ".32211222211223.",
+    ".32122222212223.",
+    "3222222222222223",
+    "3221122222112223",
+    "3212222221222223",
+    ".32222222222223.",
+    ".32222112222223.",
+    "3222221222222223",
+    "3222222222211223",
+    "3211222222122223",
+    ".32122222222223.",
+    ".32222223222223.",
+    "..333333.33333..",
+    "................",
+  ],
   stein: [
     "0000000000000000",
     "0000000000000000",
@@ -203,6 +394,24 @@ const BILDER = {
     "0311111112222230",
     "0031111222222300",
     "0032222222223300",
+    "0003333333333000",
+    "0000000000000000",
+    "0000000000000000",
+    "0000000000000000",
+  ],
+  steinRissig: [
+    "0000000000000000",
+    "0000000000000000",
+    "0000033333300000",
+    "0003311131133000",
+    "0031100031111300",
+    "0031001113112300",
+    "0310011131112230",
+    "0311111311122230",
+    "0311113111222230",
+    "0311111312222230",
+    "0031111232222300",
+    "0032222232223300",
     "0003333333333000",
     "0000000000000000",
     "0000000000000000",
@@ -262,23 +471,12 @@ const BILDER = {
     "2222222222122212",
     "2222222222222222",
   ],
-  herz: [
-    ".33.33..",
-    "3223223.",
-    "3222223.",
-    "3222223.",
-    ".32223..",
-    "..323...",
-    "...3....",
-    "........",
-  ],
 };
 
-// Pixelbilder einmal in kleine Bilder umwandeln (geht beim Zeichnen schneller)
+// Pixelbilder einmal in kleine Bilder umwandeln
 const FERTIG = {};
-for (const name in BILDER) {
-  const zeilen = BILDER[name];
-  const b = zeilen[0].length;
+function baueBild(zeilen) {
+  const b = Math.max(...zeilen.map((z) => z.length));
   const h = zeilen.length;
   const c = document.createElement("canvas");
   c.width = b;
@@ -287,71 +485,173 @@ for (const name in BILDER) {
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < b; x++) {
       const z = zeilen[y][x];
-      if (z !== "." && z !== undefined) {
+      if (z !== undefined && z !== ".") {
         g.fillStyle = FARBEN[Number(z)];
         g.fillRect(x, y, 1, 1);
       }
     }
   }
-  FERTIG[name] = c;
+  return c;
 }
+for (const name in BILDER) FERTIG[name] = baueBild(BILDER[name]);
 
-// ---------- Die Karte des ersten Bildschirms ----------
-// T = Baum, R = Stein, W = Wasser, . = Gras, f = Blumen, p = Weg
-const KARTE = [
+// Explosion: zwei runde Bilder, per Programm "gemalt"
+function baueExplosion(variante) {
+  const zeilen = [];
+  for (let y = 0; y < 32; y++) {
+    let z = "";
+    for (let x = 0; x < 32; x++) {
+      const d = Math.hypot(x - 15.5, y - 15.5);
+      if (d > 15.5) z += ".";
+      else if (variante === 0) z += d < 6 ? "0" : d < 10 ? "1" : d < 13 ? "2" : "3";
+      else z += d < 5 ? "3" : d < 9 ? "2" : d < 12 ? "0" : (x + y) % 3 === 0 ? "." : "3";
+    }
+    zeilen.push(z);
+  }
+  return baueBild(zeilen);
+}
+FERTIG.explosion1 = baueExplosion(0);
+FERTIG.explosion2 = baueExplosion(1);
+
+// =====================================================
+//  PIXEL-SCHRIFT (5 x 7) – brauchen wir später auch für Dialoge
+// =====================================================
+const SCHRIFT = {
+  A: [0x7E,0x11,0x11,0x11,0x7E], B: [0x7F,0x49,0x49,0x49,0x36], C: [0x3E,0x41,0x41,0x41,0x22],
+  D: [0x7F,0x41,0x41,0x22,0x1C], E: [0x7F,0x49,0x49,0x49,0x41], F: [0x7F,0x09,0x09,0x09,0x01],
+  G: [0x3E,0x41,0x49,0x49,0x7A], H: [0x7F,0x08,0x08,0x08,0x7F], I: [0x00,0x41,0x7F,0x41,0x00],
+  J: [0x20,0x40,0x41,0x3F,0x01], K: [0x7F,0x08,0x14,0x22,0x41], L: [0x7F,0x40,0x40,0x40,0x40],
+  M: [0x7F,0x02,0x0C,0x02,0x7F], N: [0x7F,0x04,0x08,0x10,0x7F], O: [0x3E,0x41,0x41,0x41,0x3E],
+  P: [0x7F,0x09,0x09,0x09,0x06], Q: [0x3E,0x41,0x51,0x21,0x5E], R: [0x7F,0x09,0x19,0x29,0x46],
+  S: [0x46,0x49,0x49,0x49,0x31], T: [0x01,0x01,0x7F,0x01,0x01], U: [0x3F,0x40,0x40,0x40,0x3F],
+  V: [0x1F,0x20,0x40,0x20,0x1F], W: [0x3F,0x40,0x38,0x40,0x3F], X: [0x63,0x14,0x08,0x14,0x63],
+  Y: [0x07,0x08,0x70,0x08,0x07], Z: [0x61,0x51,0x49,0x45,0x43],
+  0: [0x3E,0x51,0x49,0x45,0x3E], 1: [0x00,0x42,0x7F,0x40,0x00], 2: [0x42,0x61,0x51,0x49,0x46],
+  3: [0x21,0x41,0x45,0x4B,0x31], 4: [0x18,0x14,0x12,0x7F,0x10], 5: [0x27,0x45,0x45,0x45,0x39],
+  6: [0x3C,0x4A,0x49,0x49,0x30], 7: [0x01,0x71,0x09,0x05,0x03], 8: [0x36,0x49,0x49,0x49,0x36],
+  9: [0x06,0x49,0x49,0x29,0x1E],
+  "!": [0x00,0x00,0x5F,0x00,0x00], ".": [0x00,0x60,0x60,0x00,0x00], ":": [0x00,0x36,0x36,0x00,0x00],
+  "-": [0x08,0x08,0x08,0x08,0x08], "?": [0x02,0x01,0x51,0x09,0x06], ",": [0x00,0x50,0x30,0x00,0x00],
+  " ": [0,0,0,0,0],
+};
+
+function zeichneText(text, x, y, farbe = 3) {
+  ctx.fillStyle = FARBEN[farbe];
+  text = text.toUpperCase();
+  for (let i = 0; i < text.length; i++) {
+    const spalten = SCHRIFT[text[i]] || SCHRIFT[" "];
+    for (let sx = 0; sx < 5; sx++) {
+      for (let sy = 0; sy < 7; sy++) {
+        if (spalten[sx] & (1 << sy)) ctx.fillRect(x + i * 6 + sx, y + sy, 1, 1);
+      }
+    }
+  }
+}
+function textBreite(text) { return text.length * 6 - 1; }
+
+// =====================================================
+//  KARTE
+// =====================================================
+// T = Baum, R = Stein, C = rissiger Stein (Bombe!), B = Busch (Schwert!)
+// W = Wasser, . = Gras, f = Blumen, p = Weg
+const KARTE_START = [
   "TTTTpTTTTT",
-  "T..f.p..RT",
-  "T.WW.p...T",
+  "T..fBp..CT",
+  "T.WW.p.B.T",
   "T.WW.ppp.T",
-  "T...f..p.T",
-  "TR.....p.T",
+  "TB..f..p.T",
+  "TR..B..pBT",
   "T..f..Rp.T",
   "TTTTTTTpTT",
 ];
 
 const KACHELN = {
-  "T": { bild: "baum", fest: true },
+  "T": { bild: "baum", fest: true, untergrund: "gras" },
   "R": { bild: "stein", fest: true },
+  "C": { bild: "steinRissig", fest: true, sprengbar: true },
+  "B": { bild: "busch", fest: true, schneidbar: true, untergrund: "gras" },
   "W": { bild: "wasser", fest: true },
   ".": { bild: "gras", fest: false },
   "f": { bild: "blumen", fest: false },
   "p": { bild: "weg", fest: false },
 };
 
-function kachelAn(spalte, zeile) {
-  if (zeile < 0 || zeile >= ZEILEN || spalte < 0 || spalte >= SPALTEN) return null;
-  return KACHELN[KARTE[zeile][spalte]];
-}
+let karte = []; // veränderbare Kopie (Büsche verschwinden, Steine zerbrechen)
 
-// Ist an dieser Pixel-Stelle ein Hindernis?
+function kachelZeichen(s, z) {
+  if (z < 0 || z >= ZEILEN || s < 0 || s >= SPALTEN) return null;
+  return karte[z][s];
+}
+function setzeKachel(s, z, zeichen) { karte[z][s] = zeichen; }
+
 function istFest(px, py) {
-  if (px < 0 || py < 0 || px >= BREITE || py >= ZEILEN * KACHEL) return true; // Bildschirmrand
-  const k = kachelAn(Math.floor(px / KACHEL), Math.floor(py / KACHEL));
+  if (px < 0 || py < 0 || px >= BREITE || py >= ZEILEN * KACHEL) return true;
+  const k = KACHELN[kachelZeichen(Math.floor(px / KACHEL), Math.floor(py / KACHEL))];
   return k ? k.fest : true;
 }
 
-// ---------- Der Held ----------
-const held = {
-  x: 4 * KACHEL,
-  y: 4 * KACHEL,
-  richtung: "unten",   // unten, oben, links, rechts
-  schritt: 0,          // zählt mit, um die Beine zu bewegen
-  laeuft: false,
-};
-
-// Nur die Füße stoßen an (wie bei Zelda: der Kopf darf vor Bäume ragen)
-const FUSS = { links: 3, rechts: 12, oben: 8, unten: 15 };
-
-function kannStehen(x, y) {
+// Passt ein Körper (box = Rand innerhalb der 16x16-Figur) an diese Stelle?
+function passt(x, y, box) {
   return (
-    !istFest(x + FUSS.links, y + FUSS.oben) &&
-    !istFest(x + FUSS.rechts, y + FUSS.oben) &&
-    !istFest(x + FUSS.links, y + FUSS.unten) &&
-    !istFest(x + FUSS.rechts, y + FUSS.unten)
+    !istFest(x + box.l, y + box.o) && !istFest(x + box.r, y + box.o) &&
+    !istFest(x + box.l, y + box.u) && !istFest(x + box.r, y + box.u)
   );
 }
 
-// ---------- Eingabe: Tastatur ----------
+// =====================================================
+//  SPIELZUSTAND
+// =====================================================
+const GOLDA_FUSS = { l: 3, r: 12, o: 8, u: 15 };    // stößt nur mit den Füßen an
+const GEGNER_FUSS = { l: 2, r: 13, o: 8, u: 15 };
+
+const RICHTUNG = {
+  oben: { x: 0, y: -1, winkel: 0 },
+  rechts: { x: 1, y: 0, winkel: Math.PI / 2 },
+  unten: { x: 0, y: 1, winkel: Math.PI },
+  links: { x: -1, y: 0, winkel: -Math.PI / 2 },
+};
+
+let golda, gegner, bomben, explosionen, puffs, sachen, bildZaehler, spielVorbei;
+
+function neuesSpiel() {
+  karte = KARTE_START.map((z) => z.split(""));
+  golda = {
+    x: 4 * KACHEL, y: 3 * KACHEL,
+    richtung: "unten",
+    schritt: 0, laeuft: false,
+    herzen: 6, maxHerzen: 6,        // in halben Herzen: 6 = 3 volle Herzen
+    taler: 0, bomben: 10,
+    schlag: 0,                      // > 0 während das Schwert schwingt
+    schutz: 0,                      // > 0 = kurz unverwundbar (blinkt)
+    stoss: { x: 0, y: 0, zeit: 0 }, // Rückstoß nach einem Treffer
+  };
+  gegner = [
+    neuerMatschling(7, 1),
+    neuerMatschling(2, 5),
+    neuerMatschling(5, 6),
+  ];
+  bomben = [];
+  explosionen = [];
+  puffs = [];
+  sachen = [];   // Herzen, Taler, Bomben zum Aufsammeln
+  bildZaehler = 0;
+  spielVorbei = false;
+}
+
+function neuerMatschling(s, z) {
+  return {
+    x: s * KACHEL, y: z * KACHEL,
+    leben: 2,
+    warten: 30 + Math.floor(Math.random() * 60),
+    hupf: 0, dx: 0, dy: 0,
+    schutz: 0,
+    stoss: { x: 0, y: 0, zeit: 0 },
+  };
+}
+
+// =====================================================
+//  EINGABE
+// =====================================================
 const gedrueckt = { oben: false, unten: false, links: false, rechts: false };
 const TASTEN = {
   ArrowUp: "oben", KeyW: "oben",
@@ -359,29 +659,31 @@ const TASTEN = {
   ArrowLeft: "links", KeyA: "links",
   ArrowRight: "rechts", KeyD: "rechts",
 };
+let knopfA = false, knopfB = false;   // werden einmal pro Druck ausgelöst
 
 window.addEventListener("keydown", (e) => {
   const r = TASTEN[e.code];
-  if (r) { gedrueckt[r] = true; e.preventDefault(); }
+  if (r) { gedrueckt[r] = true; e.preventDefault(); return; }
+  if (e.repeat) return;
+  if (e.code === "Space" || e.code === "KeyJ") { knopfA = true; e.preventDefault(); }
+  if (e.code === "KeyK" || e.code === "KeyX") { knopfB = true; e.preventDefault(); }
 });
 window.addEventListener("keyup", (e) => {
   const r = TASTEN[e.code];
   if (r) { gedrueckt[r] = false; e.preventDefault(); }
 });
 
-// ---------- Eingabe: Touch (Steuerkreuz) ----------
+// ---------- Touch ----------
 if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
   document.body.classList.add("touch");
 }
-
 const kreuz = document.getElementById("steuerkreuz");
 let kreuzFinger = null;
-
 function kreuzAuswerten(e) {
   const r = kreuz.getBoundingClientRect();
   const dx = e.clientX - (r.left + r.width / 2);
   const dy = e.clientY - (r.top + r.height / 2);
-  const tot = r.width * 0.12; // kleine "tote Zone" in der Mitte
+  const tot = r.width * 0.12;
   gedrueckt.links = dx < -tot;
   gedrueckt.rechts = dx > tot;
   gedrueckt.oben = dy < -tot;
@@ -391,23 +693,130 @@ function kreuzLoslassen() {
   kreuzFinger = null;
   gedrueckt.oben = gedrueckt.unten = gedrueckt.links = gedrueckt.rechts = false;
 }
-
 kreuz.addEventListener("pointerdown", (e) => {
   kreuzFinger = e.pointerId;
   kreuz.setPointerCapture(e.pointerId);
   kreuzAuswerten(e);
 });
-kreuz.addEventListener("pointermove", (e) => {
-  if (e.pointerId === kreuzFinger) kreuzAuswerten(e);
-});
+kreuz.addEventListener("pointermove", (e) => { if (e.pointerId === kreuzFinger) kreuzAuswerten(e); });
 kreuz.addEventListener("pointerup", kreuzLoslassen);
 kreuz.addEventListener("pointercancel", kreuzLoslassen);
 
-// ---------- Spiel-Logik ----------
-let bildZaehler = 0;
+document.getElementById("knopf-a").addEventListener("pointerdown", (e) => { e.preventDefault(); knopfA = true; });
+document.getElementById("knopf-b").addEventListener("pointerdown", (e) => { e.preventDefault(); knopfB = true; });
 
+// =====================================================
+//  HILFSFUNKTIONEN
+// =====================================================
+function ueberlappen(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function koerper(f) { return { x: f.x + 3, y: f.y + 4, w: 10, h: 12 }; }
+
+// Dreht einen Versatz (gedacht für "nach oben") in Goldas Blickrichtung
+function drehe(ox, oy, richtung) {
+  if (richtung === "oben") return { x: ox, y: oy };
+  if (richtung === "rechts") return { x: -oy, y: ox };
+  if (richtung === "unten") return { x: -ox, y: -oy };
+  return { x: oy, y: -ox };
+}
+
+// Schwert: erst schräg (Ausholen), dann gerade
+const SCHLAG_DAUER = 18;
+function schwertTeil() {
+  const t = SCHLAG_DAUER - golda.schlag;
+  if (t < 6) return { bild: "schwertSchraeg", ox: 10, oy: -10 };
+  return { bild: "schwertGerade", ox: 0, oy: -14 };
+}
+function schwertTrefferfeld() {
+  const teil = schwertTeil();
+  const v = drehe(teil.ox, teil.oy, golda.richtung);
+  const cx = golda.x + 8 + v.x, cy = golda.y + 8 + v.y;
+  return { x: cx - 6, y: cy - 6, w: 12, h: 12 };
+}
+
+function puffAn(x, y) { puffs.push({ x, y, zeit: 16 }); }
+
+// Zufällig etwas fallen lassen
+function vielleichtBeute(x, y, chance) {
+  const w = Math.random();
+  if (w < chance * 0.45) sachen.push({ art: "herz", x: x + 4, y: y + 4, zeit: 480 });
+  else if (w < chance * 0.9) sachen.push({ art: "taler", x: x + 4, y: y + 4, zeit: 480 });
+  else if (w < chance) sachen.push({ art: "bombe", x: x + 4, y: y + 4, zeit: 480 });
+}
+
+function goldaGetroffen(schaden, vonX, vonY) {
+  if (golda.schutz > 0 || spielVorbei) return;
+  golda.herzen = Math.max(0, golda.herzen - schaden);
+  golda.schutz = 60;
+  golda.schlag = 0;
+  const dx = golda.x - vonX, dy = golda.y - vonY;
+  const len = Math.hypot(dx, dy) || 1;
+  golda.stoss = { x: (dx / len) * 2, y: (dy / len) * 2, zeit: 10 };
+  if (golda.herzen === 0) spielVorbei = true;
+}
+
+function gegnerGetroffen(g, schaden, richtX, richtY) {
+  if (g.schutz > 0) return;
+  g.leben -= schaden;
+  g.schutz = 20;
+  g.stoss = { x: richtX * 2, y: richtY * 2, zeit: 8 };
+}
+
+// =====================================================
+//  SPIEL-LOGIK (60 Mal pro Sekunde)
+// =====================================================
 function aktualisieren() {
   bildZaehler++;
+
+  if (spielVorbei) {
+    if (knopfA) neuesSpiel();
+    knopfA = knopfB = false;
+    return;
+  }
+
+  aktualisiereGolda();
+  aktualisiereBomben();
+  aktualisiereGegner();
+  aktualisiereSachen();
+
+  for (const p of puffs) p.zeit--;
+  puffs = puffs.filter((p) => p.zeit > 0);
+  for (const e of explosionen) e.zeit--;
+  explosionen = explosionen.filter((e) => e.zeit > 0);
+
+  knopfA = knopfB = false;
+}
+
+function aktualisiereGolda() {
+  if (golda.schutz > 0) golda.schutz--;
+
+  // Rückstoß nach einem Treffer
+  if (golda.stoss.zeit > 0) {
+    golda.stoss.zeit--;
+    const nx = Math.round(golda.x + golda.stoss.x), ny = Math.round(golda.y + golda.stoss.y);
+    if (passt(nx, golda.y, GOLDA_FUSS)) golda.x = nx;
+    if (passt(golda.x, ny, GOLDA_FUSS)) golda.y = ny;
+    return;
+  }
+
+  // A = Schwert
+  if (knopfA && golda.schlag === 0) golda.schlag = SCHLAG_DAUER;
+
+  // B = Bombe legen
+  if (knopfB && golda.bomben > 0 && bomben.length === 0) {
+    const r = RICHTUNG[golda.richtung];
+    bomben.push({ x: golda.x + r.x * 12, y: golda.y + r.y * 12, zuender: 90 });
+    golda.bomben--;
+  }
+
+  // Während des Schwerthiebs bleibt Golda stehen
+  if (golda.schlag > 0) {
+    golda.schlag--;
+    schwertTrifft();
+    golda.laeuft = false;
+    return;
+  }
 
   let dx = 0, dy = 0;
   if (gedrueckt.links) dx -= TEMPO;
@@ -415,93 +824,308 @@ function aktualisieren() {
   if (gedrueckt.oben) dy -= TEMPO;
   if (gedrueckt.unten) dy += TEMPO;
 
-  // Blickrichtung: aktuelle Richtung behalten, solange sie noch gedrückt ist
-  if (dx !== 0 || dy !== 0) {
-    if (!gedrueckt[held.richtung]) {
-      if (dy < 0) held.richtung = "oben";
-      else if (dy > 0) held.richtung = "unten";
-      else if (dx < 0) held.richtung = "links";
-      else held.richtung = "rechts";
-    }
+  if ((dx !== 0 || dy !== 0) && !gedrueckt[golda.richtung]) {
+    if (dy < 0) golda.richtung = "oben";
+    else if (dy > 0) golda.richtung = "unten";
+    else if (dx < 0) golda.richtung = "links";
+    else golda.richtung = "rechts";
   }
 
-  // Erst waagerecht, dann senkrecht bewegen – so rutscht man an Wänden entlang
-  if (dx !== 0 && kannStehen(held.x + dx, held.y)) held.x += dx;
-  if (dy !== 0 && kannStehen(held.x, held.y + dy)) held.y += dy;
+  if (dx !== 0 && passt(golda.x + dx, golda.y, GOLDA_FUSS)) golda.x += dx;
+  if (dy !== 0 && passt(golda.x, golda.y + dy, GOLDA_FUSS)) golda.y += dy;
 
-  held.laeuft = dx !== 0 || dy !== 0;
-  if (held.laeuft) held.schritt++;
-  else held.schritt = 0;
+  golda.laeuft = dx !== 0 || dy !== 0;
+  golda.schritt = golda.laeuft ? golda.schritt + 1 : 0;
 }
 
-// ---------- Zeichnen ----------
+function schwertTrifft() {
+  const feld = schwertTrefferfeld();
+  const r = RICHTUNG[golda.richtung];
+
+  // Gegner
+  for (const g of gegner) {
+    if (ueberlappen(feld, koerper(g))) gegnerGetroffen(g, 1, r.x, r.y);
+  }
+
+  // Büsche abschneiden
+  const ecken = [
+    [feld.x + 2, feld.y + 2], [feld.x + feld.w - 2, feld.y + 2],
+    [feld.x + 2, feld.y + feld.h - 2], [feld.x + feld.w - 2, feld.y + feld.h - 2],
+  ];
+  for (const [px, py] of ecken) {
+    const s = Math.floor(px / KACHEL), z = Math.floor(py / KACHEL);
+    const k = KACHELN[kachelZeichen(s, z)];
+    if (k && k.schneidbar) {
+      setzeKachel(s, z, ".");
+      puffAn(s * KACHEL, z * KACHEL);
+      vielleichtBeute(s * KACHEL, z * KACHEL, 0.35);
+    }
+  }
+}
+
+function aktualisiereBomben() {
+  for (const b of bomben) {
+    b.zuender--;
+    if (b.zuender <= 0) explodiere(b.x + 8, b.y + 8);
+  }
+  bomben = bomben.filter((b) => b.zuender > 0);
+}
+
+function explodiere(cx, cy) {
+  explosionen.push({ x: cx - 16, y: cy - 16, zeit: 24 });
+  const RADIUS = 24;
+
+  for (const g of gegner) {
+    if (Math.hypot(g.x + 8 - cx, g.y + 8 - cy) < RADIUS) {
+      const len = Math.hypot(g.x + 8 - cx, g.y + 8 - cy) || 1;
+      g.schutz = 0;
+      gegnerGetroffen(g, 2, (g.x + 8 - cx) / len, (g.y + 8 - cy) / len);
+    }
+  }
+  if (Math.hypot(golda.x + 8 - cx, golda.y + 8 - cy) < RADIUS) {
+    goldaGetroffen(2, cx - 8, cy - 8);
+  }
+
+  // Rissige Steine sprengen, Büsche wegfegen
+  for (let z = 0; z < ZEILEN; z++) {
+    for (let s = 0; s < SPALTEN; s++) {
+      const k = KACHELN[kachelZeichen(s, z)];
+      if (!k) continue;
+      const d = Math.hypot(s * KACHEL + 8 - cx, z * KACHEL + 8 - cy);
+      if (d > RADIUS + 4) continue;
+      if (k.sprengbar) {
+        setzeKachel(s, z, "p");
+        // Belohnung: ein kleiner Schatz!
+        for (let i = 0; i < 3; i++) {
+          sachen.push({ art: "taler", x: s * KACHEL + 4 + (i - 1) * 6, y: z * KACHEL + 4, zeit: 600 });
+        }
+      } else if (k.schneidbar) {
+        setzeKachel(s, z, ".");
+        puffAn(s * KACHEL, z * KACHEL);
+      }
+    }
+  }
+}
+
+function aktualisiereGegner() {
+  for (const g of gegner) {
+    if (g.schutz > 0) g.schutz--;
+
+    if (g.stoss.zeit > 0) {
+      g.stoss.zeit--;
+      const nx = g.x + g.stoss.x, ny = g.y + g.stoss.y;
+      if (passt(nx, g.y, GEGNER_FUSS)) g.x = nx;
+      if (passt(g.x, ny, GEGNER_FUSS)) g.y = ny;
+      continue;
+    }
+
+    if (g.hupf > 0) {
+      // Matschling hüpft ein Stück
+      g.hupf--;
+      const nx = g.x + g.dx, ny = g.y + g.dy;
+      if (passt(nx, g.y, GEGNER_FUSS)) g.x = nx; else g.dx = 0;
+      if (passt(g.x, ny, GEGNER_FUSS)) g.y = ny; else g.dy = 0;
+    } else if (--g.warten <= 0) {
+      // Neue Richtung: meistens zufällig, manchmal auf Golda zu
+      let rx, ry;
+      if (Math.random() < 0.4) {
+        rx = Math.sign(golda.x - g.x); ry = Math.sign(golda.y - g.y);
+        if (Math.random() < 0.5) rx = 0; else ry = 0;
+      } else {
+        const r = Object.values(RICHTUNG)[Math.floor(Math.random() * 4)];
+        rx = r.x; ry = r.y;
+      }
+      g.dx = rx * 0.75; g.dy = ry * 0.75;
+      g.hupf = 20;
+      g.warten = 30 + Math.floor(Math.random() * 50);
+    }
+
+    // Berührt Golda?
+    if (ueberlappen(koerper(g), koerper(golda))) goldaGetroffen(1, g.x, g.y);
+  }
+
+  // Besiegte Gegner verschwinden mit einem Puff
+  for (const g of gegner) {
+    if (g.leben <= 0) {
+      puffAn(Math.round(g.x), Math.round(g.y));
+      vielleichtBeute(Math.round(g.x), Math.round(g.y), 0.7);
+    }
+  }
+  gegner = gegner.filter((g) => g.leben > 0);
+}
+
+function aktualisiereSachen() {
+  const k = koerper(golda);
+  for (const s of sachen) {
+    s.zeit--;
+    if (ueberlappen(k, { x: s.x, y: s.y, w: 8, h: 8 })) {
+      if (s.art === "herz") golda.herzen = Math.min(golda.maxHerzen, golda.herzen + 2);
+      if (s.art === "taler") golda.taler = Math.min(999, golda.taler + 1);
+      if (s.art === "bombe") golda.bomben = Math.min(30, golda.bomben + 3);
+      s.zeit = 0;
+    }
+  }
+  sachen = sachen.filter((s) => s.zeit > 0);
+}
+
+// =====================================================
+//  ZEICHNEN
+// =====================================================
 function zeichneKarte() {
   const wasserBild = Math.floor(bildZaehler / 40) % 2 === 0 ? "wasser1" : "wasser2";
   for (let z = 0; z < ZEILEN; z++) {
     for (let s = 0; s < SPALTEN; s++) {
-      const k = kachelAn(s, z);
-      // Unter Bäumen und Steinen liegt Gras
-      if (k.bild === "baum") ctx.drawImage(FERTIG.gras, s * KACHEL, z * KACHEL);
+      const k = KACHELN[kachelZeichen(s, z)];
+      if (k.untergrund) ctx.drawImage(FERTIG[k.untergrund], s * KACHEL, z * KACHEL);
       const name = k.bild === "wasser" ? wasserBild : k.bild;
       ctx.drawImage(FERTIG[name], s * KACHEL, z * KACHEL);
     }
   }
 }
 
-function zeichneHeld() {
-  // Beinbewegung: alle 8 Bilder wechseln
-  const phase = Math.floor(held.schritt / 8) % 4; // 0,1,2,3
-  const lauf = held.laeuft && (phase === 1 || phase === 3);
-  const gespiegeltLauf = phase === 3; // zweiter Schritt = anderes Bein
+function zeichneGolda() {
+  // Blinkt, wenn sie gerade getroffen wurde
+  if (golda.schutz > 0 && Math.floor(golda.schutz / 3) % 2 === 0) return;
+
+  const phase = Math.floor(golda.schritt / 8) % 4;
+  const lauf = golda.laeuft && (phase === 1 || phase === 3);
+  const anderesBein = phase === 3;
 
   let name, spiegeln = false;
-  if (held.richtung === "unten") {
-    name = lauf ? "heldUntenLauf" : "heldUnten";
-    spiegeln = lauf && gespiegeltLauf;
-  } else if (held.richtung === "oben") {
-    name = lauf ? "heldObenLauf" : "heldOben";
-    spiegeln = lauf && gespiegeltLauf;
+  if (golda.richtung === "unten") {
+    name = lauf ? "goldaUntenLauf" : "goldaUnten";
+    spiegeln = lauf && anderesBein;
+  } else if (golda.richtung === "oben") {
+    name = lauf ? "goldaObenLauf" : "goldaOben";
+    spiegeln = lauf && anderesBein;
   } else {
-    name = lauf ? "heldSeiteLauf" : "heldSeite";
-    spiegeln = held.richtung === "links";
+    name = lauf ? "goldaSeiteLauf" : "goldaSeite";
+    spiegeln = golda.richtung === "links";
   }
+  zeichneFigur(FERTIG[name], golda.x, golda.y, spiegeln);
+}
 
+function zeichneFigur(bild, x, y, spiegeln) {
+  x = Math.round(x); y = Math.round(y);
   if (spiegeln) {
     ctx.save();
-    ctx.translate(held.x + KACHEL, held.y);
+    ctx.translate(x + bild.width, y);
     ctx.scale(-1, 1);
-    ctx.drawImage(FERTIG[name], 0, 0);
+    ctx.drawImage(bild, 0, 0);
     ctx.restore();
   } else {
-    ctx.drawImage(FERTIG[name], held.x, held.y);
+    ctx.drawImage(bild, x, y);
   }
 }
+
+function zeichneSchwert() {
+  if (golda.schlag <= 0) return;
+  const teil = schwertTeil();
+  ctx.save();
+  ctx.translate(golda.x + 8, golda.y + 8);
+  ctx.rotate(RICHTUNG[golda.richtung].winkel);
+  ctx.drawImage(FERTIG[teil.bild], teil.ox - 8, teil.oy - 8);
+  ctx.restore();
+}
+
+function zeichneGegner() {
+  for (const g of gegner) {
+    if (g.schutz > 0 && Math.floor(g.schutz / 2) % 2 === 0) continue;
+    const bild = g.hupf > 0 || Math.floor(bildZaehler / 20) % 2 === 0 ? "matsch2" : "matsch1";
+    zeichneFigur(FERTIG[bild], g.x, g.y, false);
+  }
+}
+
+function zeichneBomben() {
+  for (const b of bomben) {
+    // kurz vor der Explosion blinkt die Bombe schneller
+    const takt = b.zuender < 30 ? 3 : 8;
+    if (Math.floor(b.zuender / takt) % 2 === 0 || b.zuender > 60) {
+      ctx.drawImage(FERTIG.bombe, Math.round(b.x), Math.round(b.y));
+    }
+  }
+}
+
+function zeichneEffekte() {
+  for (const e of explosionen) {
+    const bild = Math.floor(e.zeit / 4) % 2 === 0 ? "explosion1" : "explosion2";
+    ctx.drawImage(FERTIG[bild], Math.round(e.x), Math.round(e.y));
+  }
+  for (const p of puffs) ctx.drawImage(FERTIG.puff, p.x, p.y);
+}
+
+function zeichneSachen() {
+  for (const s of sachen) {
+    if (s.zeit < 120 && Math.floor(s.zeit / 4) % 2 === 0) continue; // blinkt vor dem Verschwinden
+    const bild = s.art === "herz" ? "herz" : s.art === "taler" ? "taler" : "iconBombe";
+    ctx.drawImage(FERTIG[bild], Math.round(s.x), Math.round(s.y));
+  }
+}
+
+function zahl(n, stellen) { return String(n).padStart(stellen, "0"); }
 
 function zeichneLeiste() {
   const y0 = ZEILEN * KACHEL;
   ctx.fillStyle = FARBEN[0];
-  ctx.fillRect(0, y0, BREITE, LEISTE);
+  ctx.fillRect(0, y0, BREITE, 16);
   ctx.fillStyle = FARBEN[3];
   ctx.fillRect(0, y0, BREITE, 1);
-  // Drei Herzen als Vorgeschmack auf Schritt 3
-  for (let i = 0; i < 3; i++) {
-    ctx.drawImage(FERTIG.herz, BREITE - 30 + i * 9, y0 + 5);
+
+  // B: Bomben
+  zeichneText("B", 2, y0 + 5);
+  ctx.drawImage(FERTIG.iconBombe, 9, y0 + 4);
+  zeichneText(zahl(golda.bomben, 2), 18, y0 + 5);
+
+  // A: Schwert
+  zeichneText("A", 36, y0 + 5);
+  ctx.drawImage(FERTIG.iconSchwert, 43, y0 + 4);
+
+  // Taler
+  ctx.drawImage(FERTIG.taler, 62, y0 + 4);
+  zeichneText(zahl(golda.taler, 3), 72, y0 + 5);
+
+  // Herzen (rechtsbündig)
+  const anzahl = golda.maxHerzen / 2;
+  const start = BREITE - 2 - anzahl * 9;
+  for (let i = 0; i < anzahl; i++) {
+    const rest = golda.herzen - i * 2;
+    const bild = rest >= 2 ? "herz" : rest === 1 ? "herzHalb" : "herzLeer";
+    ctx.drawImage(FERTIG[bild], start + i * 9, y0 + 5);
+  }
+}
+
+function zeichneSpielVorbei() {
+  ctx.fillStyle = FARBEN[3];
+  ctx.fillRect(20, 44, 120, 40);
+  ctx.fillStyle = FARBEN[0];
+  ctx.fillRect(22, 46, 116, 36);
+  const t1 = "GAME OVER", t2 = "A: NOCHMAL";
+  zeichneText(t1, Math.round((BREITE - textBreite(t1)) / 2), 52);
+  if (Math.floor(bildZaehler / 30) % 2 === 0) {
+    zeichneText(t2, Math.round((BREITE - textBreite(t2)) / 2), 66, 2);
   }
 }
 
 function zeichnen() {
   zeichneKarte();
-  zeichneHeld();
+  zeichneSachen();
+  zeichneBomben();
+  zeichneGegner();
+  zeichneGolda();
+  zeichneSchwert();
+  zeichneEffekte();
   zeichneLeiste();
+  if (spielVorbei) zeichneSpielVorbei();
 }
 
-// ---------- Bildschirm-Größe: immer ganze Vielfache, damit Pixel scharf bleiben ----------
+// =====================================================
+//  BILDSCHIRMGRÖSSE & HAUPTSCHLEIFE
+// =====================================================
 function groesseAnpassen() {
   const touch = document.body.classList.contains("touch");
   const platzB = window.innerWidth - (touch ? 44 : 90);
   const platzH = window.innerHeight - (touch ? 300 : 150);
   const passend = Math.min(platzB / BREITE, platzH / HOEHE);
-  // ab doppelter Größe ganze Vielfache, sonst einfach so groß wie möglich
   const faktor = passend >= 2 ? Math.floor(passend) : Math.max(1, passend);
   canvas.style.width = BREITE * faktor + "px";
   canvas.style.height = HOEHE * faktor + "px";
@@ -509,11 +1133,11 @@ function groesseAnpassen() {
 window.addEventListener("resize", groesseAnpassen);
 groesseAnpassen();
 
-// ---------- Hauptschleife (60 Mal pro Sekunde) ----------
+neuesSpiel();
+
 let letzteZeit = performance.now();
 let rest = 0;
 const SCHRITT = 1000 / 60;
-
 function schleife(jetzt) {
   rest += Math.min(jetzt - letzteZeit, 250);
   letzteZeit = jetzt;
