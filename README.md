@@ -23,6 +23,8 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 
 ## Dateien
 
+- `KONZEPT.md` – Geschichte, die 8 Dungeons, Gadgets, Stoffe, Missionsdesign-Regeln, Plan für Dungeon 1
+
 - `index.html` – die Seite mit dem Spielbildschirm
 - `style.css` – das Aussehen (Konsolen-Gehäuse, Knöpfe)
 - `welt.js` – **alle Karten** (Insel, Häuser, Dungeons) zum Bearbeiten: Buchstaben = Kacheln, dazu Gegner und Türen
