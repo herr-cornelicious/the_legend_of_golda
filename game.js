@@ -382,40 +382,40 @@ const BILDER = {
     "................",
   ],
   stein: [
-    "0000000000000000",
-    "0000000000000000",
-    "0000033333300000",
-    "0003311111133000",
-    "0031100011111300",
-    "0031001111112300",
-    "0310011111112230",
-    "0311111111122230",
-    "0311111111222230",
-    "0311111112222230",
-    "0031111222222300",
-    "0032222222223300",
-    "0003333333333000",
-    "0000000000000000",
-    "0000000000000000",
-    "0000000000000000",
+    "................",
+    "................",
+    ".....333333.....",
+    "...3311111133...",
+    "..311000111113..",
+    "..310011111123..",
+    ".31001111111223.",
+    ".31111111112223.",
+    ".31111111122223.",
+    ".31111111222223.",
+    "..311112222223..",
+    "..322222222233..",
+    "...3333333333...",
+    "................",
+    "................",
+    "................",
   ],
   steinRissig: [
-    "0000000000000000",
-    "0000000000000000",
-    "0000033333300000",
-    "0003311131133000",
-    "0031100031111300",
-    "0031001113112300",
-    "0310011131112230",
-    "0311111311122230",
-    "0311113111222230",
-    "0311111312222230",
-    "0031111232222300",
-    "0032222232223300",
-    "0003333333333000",
-    "0000000000000000",
-    "0000000000000000",
-    "0000000000000000",
+    "................",
+    "................",
+    ".....333333.....",
+    "...3311131133...",
+    "..311000311113..",
+    "..310011131123..",
+    ".31001113111223.",
+    ".31111131112223.",
+    ".31111311122223.",
+    ".31111131222223.",
+    "..311112322223..",
+    "..322222322233..",
+    "...3333333333...",
+    "................",
+    "................",
+    "................",
   ],
   weg: [
     "1111111111111111",
@@ -558,33 +558,154 @@ function zeichneTextMitte(text, y, farbe = 3, groesse = 1) {
 }
 
 // =====================================================
+//  NEUE KACHELN (per Programm gemalt)
+// =====================================================
+function muster(fn) {
+  const zeilen = [];
+  for (let y = 0; y < 16; y++) {
+    let z = "";
+    for (let x = 0; x < 16; x++) z += fn(x, y);
+    zeilen.push(z);
+  }
+  return zeilen;
+}
+const zufall = (x, y, n) => ((x * 73 + y * 151 + x * y * 7) % n);
+
+Object.assign(BILDER, {
+  sand: muster((x, y) => (zufall(x, y, 29) === 0 ? "2" : zufall(x, y, 13) === 0 ? "1" : "0")),
+  dach: muster((x, y) => {
+    if (y === 0) return "3";
+    if (y % 4 === 3) return "3";
+    return (x + Math.floor(y / 4) * 2) % 4 < 2 ? "2" : "1";
+  }),
+  wand: muster((x, y) => (y === 15 ? "3" : x % 4 === 0 ? "2" : "1")),
+  tuer: muster((x, y) => {
+    if (x >= 4 && x <= 11 && y >= 3) return y === 3 || x === 4 || x === 11 ? "2" : "3";
+    return y === 15 ? "3" : x % 4 === 0 ? "2" : "1";
+  }),
+  fels: muster((x, y) => (y % 5 === 0 ? "3" : zufall(x, y, 11) === 0 ? "1" : "2")),
+  hoehle: muster((x, y) => {
+    const innen = ((x - 7.5) ** 2) / 36 + ((y - 16) ** 2) / 150 < 1;
+    const rand = ((x - 7.5) ** 2) / 56 + ((y - 16) ** 2) / 196 < 1;
+    if (innen) return "3";
+    if (rand) return "1";
+    return y % 5 === 0 ? "3" : "2";
+  }),
+  boden: muster((x, y) => (y % 4 === 3 ? "2" : (x + (Math.floor(y / 4) % 2) * 8) % 16 === 0 ? "2" : "1")),
+  innenwand: muster((x, y) => (y < 3 ? "3" : y === 15 ? "3" : x % 8 === 0 ? "3" : y === 3 ? "1" : "2")),
+  matte: muster((x, y) => {
+    if (x >= 2 && x <= 13 && y >= 2 && y <= 13) {
+      if (x === 2 || x === 13 || y === 2 || y === 13) return "3";
+      return (x + y) % 4 < 2 ? "2" : "0";
+    }
+    return y % 4 === 3 ? "2" : "1";
+  }),
+  tisch: [
+    "................",
+    "................",
+    ".33333333333333.",
+    "3000000000000013",
+    "3011111111111113",
+    "3011111111111123",
+    "3111111111111123",
+    "3222222222222223",
+    ".33333333333333.",
+    "..32........23..",
+    "..32........23..",
+    "..32........23..",
+    "..33........33..",
+    "................",
+    "................",
+    "................",
+  ],
+  kessel: [
+    "....0...0.......",
+    "......0....0....",
+    "...0....0.......",
+    "..333333333333..",
+    ".31111111111113.",
+    ".33333333333333.",
+    "..322222222223..",
+    ".32222222222223.",
+    ".32122222222223.",
+    ".32122222222223.",
+    ".32222222222223.",
+    "..322222222223..",
+    "...3322222233...",
+    "....33333333....",
+    "...33......33...",
+    "................",
+  ],
+  dboden: muster((x, y) => (x % 8 === 0 || y % 8 === 0 ? "2" : (x % 8 === 1 && y % 8 === 1) ? "0" : "1")),
+  mauer: muster((x, y) => {
+    if (y % 8 === 0) return "3";
+    if (x % 8 === (Math.floor(y / 8) % 2) * 4) return "3";
+    return y % 8 === 1 ? "1" : "2";
+  }),
+  treppe: muster((x, y) => {
+    if (x === 0 || x === 15) return "3";
+    return y % 4 < 2 ? "1" : y % 4 === 2 ? "2" : "3";
+  }),
+});
+for (const name in BILDER) if (!FERTIG[name]) FERTIG[name] = baueBild(BILDER[name]);
+
+// =====================================================
 //  KARTE
 // =====================================================
-// T = Baum, R = Stein, C = rissiger Stein (Bombe!), B = Busch (Schwert!)
-// W = Wasser, . = Gras, f = Blumen, p = Weg
-const KARTE_START = [
-  "TTTTpTTTTT",
-  "T..fBp..CT",
-  "T.WW.p.B.T",
-  "T.WW.ppp.T",
-  "TB..f..p.T",
-  "TR..B..pBT",
-  "T..f..Rp.T",
-  "TTTTTTTpTT",
-];
-
 const KACHELN = {
+  // draußen
   "T": { bild: "baum", fest: true, untergrund: "gras" },
-  "R": { bild: "stein", fest: true },
-  "C": { bild: "steinRissig", fest: true, sprengbar: true },
+  "R": { bild: "stein", fest: true, untergrund: "auto" },
+  "C": { bild: "steinRissig", fest: true, sprengbar: true, untergrund: "auto" },
   "B": { bild: "busch", fest: true, schneidbar: true, untergrund: "gras" },
   "W": { bild: "wasser", fest: true },
+  "M": { bild: "wasser", fest: true },
   ".": { bild: "gras", fest: false },
   "f": { bild: "blumen", fest: false },
   "p": { bild: "weg", fest: false },
+  "S": { bild: "sand", fest: false },
+  "h": { bild: "dach", fest: true },
+  "H": { bild: "wand", fest: true },
+  "D": { bild: "tuer", fest: false, tuer: true },
+  "K": { bild: "fels", fest: true },
+  "L": { bild: "hoehle", fest: false, tuer: true },
+  // drinnen
+  "w": { bild: "innenwand", fest: true },
+  "b": { bild: "boden", fest: false },
+  "e": { bild: "matte", fest: false, tuer: true },
+  "t": { bild: "tisch", fest: true, untergrund: "boden" },
+  "k": { bild: "kessel", fest: true, untergrund: "boden" },
+  // Dungeon
+  "x": { bild: "mauer", fest: true },
+  "d": { bild: "dboden", fest: false },
+  "a": { bild: "treppe", fest: false, tuer: true },
 };
+// Was nach dem Sprengen eines Steins übrig bleibt
+function bodenNachSprengen(gebiet) { return GEBIETE[gebiet].art === "dungeon" ? "d" : "p"; }
 
-let karte = []; // veränderbare Kopie (Büsche verschwinden, Steine zerbrechen)
+// Wo ist Golda gerade? (Gebiet + Bildschirm)
+const ort = { gebiet: START.gebiet, bx: START.bx, by: START.by };
+let karte = []; // veränderbare Kopie des aktuellen Bildschirms
+
+function bildschirm(gebiet, bx, by) {
+  const g = GEBIETE[gebiet];
+  if (!g || by < 0 || by >= g.raster.length) return null;
+  return g.raster[by][bx] || null;
+}
+function aktuellerBildschirm() { return bildschirm(ort.gebiet, ort.bx, ort.by); }
+function ortSchluessel(s, z) { return ort.gebiet + ":" + ort.bx + ":" + ort.by + ":" + s + ":" + z; }
+
+function baueKarte(gebiet, bx, by) {
+  const k = bildschirm(gebiet, bx, by).karte.map((z) => z.split(""));
+  // gesprengte Steine bleiben weg
+  for (const eintrag of spielstand.gesprengt) {
+    const t = eintrag.split(":");
+    if (t[0] === gebiet && Number(t[1]) === bx && Number(t[2]) === by) {
+      k[Number(t[4])][Number(t[3])] = bodenNachSprengen(gebiet);
+    }
+  }
+  return k;
+}
 
 function kachelZeichen(s, z) {
   if (z < 0 || z >= ZEILEN || s < 0 || s >= SPALTEN) return null;
@@ -592,17 +713,23 @@ function kachelZeichen(s, z) {
 }
 function setzeKachel(s, z, zeichen) { karte[z][s] = zeichen; }
 
-function istFest(px, py) {
-  if (px < 0 || py < 0 || px >= BREITE || py >= ZEILEN * KACHEL) return true;
+// randOffen = true: Golda darf über den Rand laufen, wenn dort ein Nachbar-Bildschirm liegt
+function istFest(px, py, randOffen) {
+  if (px < 0 || py < 0 || px >= BREITE || py >= ZEILEN * KACHEL) {
+    if (!randOffen) return true;
+    const dx = px < 0 ? -1 : px >= BREITE ? 1 : 0;
+    const dy = py < 0 ? -1 : py >= ZEILEN * KACHEL ? 1 : 0;
+    return !bildschirm(ort.gebiet, ort.bx + dx, ort.by + dy);
+  }
   const k = KACHELN[kachelZeichen(Math.floor(px / KACHEL), Math.floor(py / KACHEL))];
   return k ? k.fest : true;
 }
 
 // Passt ein Körper (box = Rand innerhalb der 16x16-Figur) an diese Stelle?
-function passt(x, y, box) {
+function passt(x, y, box, randOffen = false) {
   return (
-    !istFest(x + box.l, y + box.o) && !istFest(x + box.r, y + box.o) &&
-    !istFest(x + box.l, y + box.u) && !istFest(x + box.r, y + box.u)
+    !istFest(x + box.l, y + box.o, randOffen) && !istFest(x + box.r, y + box.o, randOffen) &&
+    !istFest(x + box.l, y + box.u, randOffen) && !istFest(x + box.r, y + box.u, randOffen)
   );
 }
 
@@ -619,7 +746,8 @@ const RICHTUNG = {
   links: { x: -1, y: 0, winkel: -Math.PI / 2 },
 };
 
-// modus: "titel" (Spielstand wählen), "name" (Namen eingeben), "spiel", "vorbei" (Game Over)
+// modus: "titel" (Spielstand wählen), "name" (Namen eingeben), "spiel",
+//        "scroll" (Bildschirmwechsel), "tuer" (durch eine Tür gehen), "vorbei" (Game Over)
 let modus = "titel";
 let golda, gegner, bomben, explosionen, puffs, sachen, bildZaehler = 0;
 
@@ -627,7 +755,6 @@ let golda, gegner, bomben, explosionen, puffs, sachen, bildZaehler = 0;
 //  SPEICHERN (im Browser des Geräts, 3 Spielstände)
 // =====================================================
 const SPEICHER_SCHLUESSEL = "legend-of-golda-spielstaende";
-const RAUM = "start";        // Name des Bildschirms – später gibt es mehrere
 
 function ladeAlleStaende() {
   try {
@@ -650,19 +777,19 @@ function neuerSpielstand(name) {
     herzen: 6, maxHerzen: 6,   // in halben Herzen: 6 = 3 volle Herzen
     taler: 0, bomben: 10,
     zutaten: [],               // gefundene Stoffe für den großen Trank (kommt später)
-    gesprengt: [],             // z. B. "start:8:1" = gesprengter Stein in Raum "start"
-    ort: { raum: RAUM, x: 4 * KACHEL, y: 3 * KACHEL, richtung: "unten" },
+    gesprengt: [],             // z. B. "insel:1:0:8:1" = Stein auf Insel-Bildschirm (1,0), Kachel (8,1)
+    ort: { ...START },
   };
 }
 
 function speichern() {
-  if (!spielstand || (modus !== "spiel" && modus !== "vorbei")) return;
+  if (!spielstand || !golda || (modus !== "spiel" && modus !== "vorbei")) return;
   spielstand.herzen = golda.herzen > 0 ? golda.herzen : golda.maxHerzen;
   spielstand.maxHerzen = golda.maxHerzen;
   spielstand.taler = golda.taler;
   spielstand.bomben = golda.bomben;
   if (golda.herzen > 0) {
-    spielstand.ort = { raum: RAUM, x: golda.x, y: golda.y, richtung: golda.richtung };
+    spielstand.ort = { gebiet: ort.gebiet, bx: ort.bx, by: ort.by, x: golda.x, y: golda.y, richtung: golda.richtung };
   }
   staende[platz] = spielstand;
   schreibeAlleStaende();
@@ -671,18 +798,24 @@ function speichern() {
 window.addEventListener("pagehide", speichern);
 document.addEventListener("visibilitychange", () => { if (document.hidden) speichern(); });
 
+// Alte Spielstände (vor den mehreren Bildschirmen) umwandeln
+function spielstandAnpassen(st) {
+  if (!st.ort || !st.ort.gebiet) st.ort = { ...START, x: st.ort ? st.ort.x : START.x, y: st.ort ? st.ort.y : START.y };
+  st.gesprengt = (st.gesprengt || []).map((e) => {
+    const t = e.split(":");
+    return t.length === 3 ? "insel:1:0:" + t[1] + ":" + t[2] : e;
+  });
+  st.zutaten = st.zutaten || [];
+}
+
 function spielStarten(nr) {
   platz = nr;
   spielstand = staende[nr];
-  karte = KARTE_START.map((z) => z.split(""));
-  for (const eintrag of spielstand.gesprengt) {
-    const [raum, s, z] = eintrag.split(":");
-    if (raum === RAUM) setzeKachel(Number(s), Number(z), "p");
-  }
-  const ort = spielstand.ort;
+  spielstandAnpassen(spielstand);
+  const o = spielstand.ort;
   golda = {
-    x: ort.x, y: ort.y,
-    richtung: ort.richtung || "unten",
+    x: o.x, y: o.y,
+    richtung: o.richtung || "unten",
     schritt: 0, laeuft: false,
     herzen: spielstand.herzen, maxHerzen: spielstand.maxHerzen,
     taler: spielstand.taler, bomben: spielstand.bomben,
@@ -690,18 +823,27 @@ function spielStarten(nr) {
     schutz: 60,                     // > 0 = kurz unverwundbar (blinkt)
     stoss: { x: 0, y: 0, zeit: 0 }, // Rückstoß nach einem Treffer
   };
-  if (!passt(golda.x, golda.y, GOLDA_FUSS)) { golda.x = 4 * KACHEL; golda.y = 3 * KACHEL; }
-  gegner = [
-    neuerMatschling(7, 1),
-    neuerMatschling(2, 5),
-    neuerMatschling(5, 6),
-  ];
+  if (!bildschirm(o.gebiet, o.bx, o.by)) Object.assign(o, START);
+  betreteBildschirm(o.gebiet, o.bx, o.by);
+  if (!passt(golda.x, golda.y, GOLDA_FUSS)) {
+    Object.assign(ort, { gebiet: START.gebiet, bx: START.bx, by: START.by });
+    betreteBildschirm(START.gebiet, START.bx, START.by);
+    golda.x = START.x; golda.y = START.y;
+  }
+  tuerGesperrt = true;
+  modus = "spiel";
+  speichern();
+}
+
+// Lädt einen Bildschirm: Karte, Gegner; alles Herumliegende verschwindet
+function betreteBildschirm(gebiet, bx, by) {
+  ort.gebiet = gebiet; ort.bx = bx; ort.by = by;
+  karte = baueKarte(gebiet, bx, by);
+  gegner = (bildschirm(gebiet, bx, by).gegner || []).map(([s, z]) => neuerMatschling(s, z));
   bomben = [];
   explosionen = [];
   puffs = [];
   sachen = [];   // Herzen, Taler, Bomben zum Aufsammeln
-  modus = "spiel";
-  speichern();
 }
 
 function neuerMatschling(s, z) {
@@ -856,7 +998,9 @@ function aktualisieren() {
       staende[platz].herzen = staende[platz].maxHerzen;
       spielStarten(platz);
     }
-  } else aktualisiereSpiel();
+  } else if (modus === "scroll") aktualisiereScroll();
+  else if (modus === "tuer") aktualisiereTuer();
+  else aktualisiereSpiel();
 
   knopfA = knopfB = tasteEnter = false;
   for (const k in angetippt) angetippt[k] = false;
@@ -985,11 +1129,116 @@ function aktualisiereGolda() {
     else golda.richtung = "rechts";
   }
 
-  if (dx !== 0 && passt(golda.x + dx, golda.y, GOLDA_FUSS)) golda.x += dx;
-  if (dy !== 0 && passt(golda.x, golda.y + dy, GOLDA_FUSS)) golda.y += dy;
+  bewegeGolda(dx, dy);
 
   golda.laeuft = dx !== 0 || dy !== 0;
   golda.schritt = golda.laeuft ? golda.schritt + 1 : 0;
+
+  pruefeTuer();
+  pruefeRand();
+}
+
+function bewegeGolda(dx, dy) {
+  if (dx !== 0) {
+    if (passt(golda.x + dx, golda.y, GOLDA_FUSS, true)) golda.x += dx;
+    else if (dy === 0) rutsche("y", dx, 0);
+  }
+  if (dy !== 0) {
+    if (passt(golda.x, golda.y + dy, GOLDA_FUSS, true)) golda.y += dy;
+    else if (dx === 0) rutsche("x", 0, dy);
+  }
+}
+
+// Um Ecken herumrutschen (wie im Original): Ist der Weg knapp daneben frei,
+// schiebt sich Golda von selbst dorthin – so trifft man Türen leichter.
+function rutsche(achse, dx, dy) {
+  for (let off = 1; off <= 6; off++) {
+    for (const v of [off, -off]) {
+      const nx = golda.x + (achse === "x" ? v : 0);
+      const ny = golda.y + (achse === "y" ? v : 0);
+      if (passt(nx + dx, ny + dy, GOLDA_FUSS, true)) {
+        const sx = achse === "x" ? Math.sign(v) : 0;
+        const sy = achse === "y" ? Math.sign(v) : 0;
+        if (passt(golda.x + sx, golda.y + sy, GOLDA_FUSS, true)) { golda.x += sx; golda.y += sy; }
+        return;
+      }
+    }
+  }
+}
+
+// ---------- Bildschirmwechsel am Rand (mit Scrollen) ----------
+let scroll = null;
+
+function pruefeRand() {
+  let rx = 0, ry = 0;
+  if (golda.x + GOLDA_FUSS.l < 0) rx = -1;
+  else if (golda.x + GOLDA_FUSS.r >= BREITE) rx = 1;
+  else if (golda.y + GOLDA_FUSS.o < 0) ry = -1;
+  else if (golda.y + GOLDA_FUSS.u >= ZEILEN * KACHEL) ry = 1;
+  if (rx || ry) starteScroll(rx, ry);
+}
+
+function starteScroll(rx, ry) {
+  scroll = {
+    rx, ry, t: 0,
+    dauer: rx ? 40 : 32,
+    alteKarte: karte,
+    startX: golda.x, startY: golda.y,
+    zielX: rx === -1 ? BREITE - 16 : rx === 1 ? 0 : golda.x,
+    zielY: ry === -1 ? ZEILEN * KACHEL - 18 : ry === 1 ? -6 : golda.y,
+  };
+  betreteBildschirm(ort.gebiet, ort.bx + rx, ort.by + ry);
+  gegner = [];          // Gegner erscheinen erst, wenn das Scrollen fertig ist
+  golda.schlag = 0;
+  modus = "scroll";
+}
+
+function aktualisiereScroll() {
+  scroll.t++;
+  golda.laeuft = true;
+  golda.schritt++;
+  if (scroll.t >= scroll.dauer) {
+    golda.x = scroll.zielX;
+    golda.y = scroll.zielY;
+    betreteBildschirm(ort.gebiet, ort.bx, ort.by);
+    scroll = null;
+    modus = "spiel";
+    speichern();
+  }
+}
+
+// ---------- Türen, Höhleneingänge, Treppen ----------
+let tuerGesperrt = false;   // erst wieder auslösen, wenn Golda von der Tür heruntergegangen ist
+let tuerWechsel = null;
+
+function pruefeTuer() {
+  const s = Math.floor((golda.x + 8) / KACHEL), z = Math.floor((golda.y + 12) / KACHEL);
+  const k = KACHELN[kachelZeichen(s, z)];
+  if (!k || !k.tuer) { tuerGesperrt = false; return; }
+  if (tuerGesperrt) return;
+  const ziel = (aktuellerBildschirm().tueren || {})[s + "," + z];
+  if (!ziel) return;
+  tuerWechsel = { ziel, t: 0 };
+  golda.schlag = 0;
+  modus = "tuer";
+}
+
+function aktualisiereTuer() {
+  tuerWechsel.t++;
+  if (tuerWechsel.t === 20) {           // Bildschirm ist ganz hell: jetzt umziehen
+    const z = tuerWechsel.ziel;
+    betreteBildschirm(z.gebiet, z.bx, z.by);
+    golda.x = z.x;
+    golda.y = z.y;
+    golda.richtung = z.y > ZEILEN * KACHEL / 2 ? "oben" : "unten";
+    golda.laeuft = false;
+    tuerGesperrt = true;
+  }
+  if (tuerWechsel.t >= 40) {
+    tuerWechsel = null;
+    modus = "spiel";
+    speichern();
+  }
 }
 
 function schwertTrifft() {
@@ -1048,8 +1297,8 @@ function explodiere(cx, cy) {
       const d = Math.hypot(s * KACHEL + 8 - cx, z * KACHEL + 8 - cy);
       if (d > RADIUS + 4) continue;
       if (k.sprengbar) {
-        setzeKachel(s, z, "p");
-        spielstand.gesprengt.push(RAUM + ":" + s + ":" + z);
+        setzeKachel(s, z, bodenNachSprengen(ort.gebiet));
+        spielstand.gesprengt.push(ortSchluessel(s, z));
         speichern();
         // Belohnung: ein kleiner Schatz!
         for (let i = 0; i < 3; i++) {
@@ -1127,19 +1376,32 @@ function aktualisiereSachen() {
 // =====================================================
 //  ZEICHNEN
 // =====================================================
-function zeichneKarte() {
+// Was unter Steinen liegt: im Dungeon Steinboden, am Strand Sand, sonst Gras
+function untergrundFuer(kachel, k, s, z) {
+  if (kachel.untergrund !== "auto") return kachel.untergrund;
+  if (GEBIETE[ort.gebiet].art === "dungeon") return "dboden";
+  const nachbarn = [[s - 1, z], [s + 1, z], [s, z - 1], [s, z + 1]];
+  for (const [ns, nz] of nachbarn) {
+    if (k[nz] && k[nz][ns] === "S") return "sand";
+  }
+  return "gras";
+}
+
+function zeichneKarte(k = karte, ox = 0, oy = 0) {
   const wasserBild = Math.floor(bildZaehler / 40) % 2 === 0 ? "wasser1" : "wasser2";
   for (let z = 0; z < ZEILEN; z++) {
     for (let s = 0; s < SPALTEN; s++) {
-      const k = KACHELN[kachelZeichen(s, z)];
-      if (k.untergrund) ctx.drawImage(FERTIG[k.untergrund], s * KACHEL, z * KACHEL);
-      const name = k.bild === "wasser" ? wasserBild : k.bild;
-      ctx.drawImage(FERTIG[name], s * KACHEL, z * KACHEL);
+      const kachel = KACHELN[k[z][s]];
+      const x = s * KACHEL + ox, y = z * KACHEL + oy;
+      if (x <= -KACHEL || x >= BREITE || y <= -KACHEL || y >= ZEILEN * KACHEL) continue;
+      if (kachel.untergrund) ctx.drawImage(FERTIG[untergrundFuer(kachel, k, s, z)], x, y);
+      const name = kachel.bild === "wasser" ? wasserBild : kachel.bild;
+      ctx.drawImage(FERTIG[name], x, y);
     }
   }
 }
 
-function zeichneGolda() {
+function zeichneGolda(gx = golda.x, gy = golda.y) {
   // Blinkt, wenn sie gerade getroffen wurde
   if (golda.schutz > 0 && Math.floor(golda.schutz / 3) % 2 === 0) return;
 
@@ -1158,7 +1420,7 @@ function zeichneGolda() {
     name = lauf ? "goldaSeiteLauf" : "goldaSeite";
     spiegeln = golda.richtung === "links";
   }
-  zeichneFigur(FERTIG[name], golda.x, golda.y, spiegeln);
+  zeichneFigur(FERTIG[name], gx, gy, spiegeln);
 }
 
 function zeichneFigur(bild, x, y, spiegeln) {
@@ -1331,6 +1593,7 @@ function zeichneSpielVorbei() {
 function zeichnen() {
   if (modus === "titel") { zeichneTitel(); return; }
   if (modus === "name") { zeichneNamensEingabe(); return; }
+  if (modus === "scroll") { zeichneScroll(); return; }
   zeichneKarte();
   zeichneSachen();
   zeichneBomben();
@@ -1340,6 +1603,28 @@ function zeichnen() {
   zeichneEffekte();
   zeichneLeiste();
   if (modus === "vorbei") zeichneSpielVorbei();
+  if (modus === "tuer") {
+    // Bildschirm wird hell und wieder normal
+    const t = tuerWechsel.t;
+    ctx.globalAlpha = t < 20 ? t / 20 : (40 - t) / 20;
+    ctx.fillStyle = FARBEN[0];
+    ctx.fillRect(0, 0, BREITE, ZEILEN * KACHEL);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function zeichneScroll() {
+  const p = scroll.t / scroll.dauer;
+  const w = scroll.rx * BREITE, h = scroll.ry * ZEILEN * KACHEL;
+  const camX = Math.round(p * w), camY = Math.round(p * h);
+  ctx.fillStyle = FARBEN[0];
+  ctx.fillRect(0, 0, BREITE, ZEILEN * KACHEL);
+  zeichneKarte(scroll.alteKarte, -camX, -camY);
+  zeichneKarte(karte, w - camX, h - camY);
+  const gx = scroll.startX + (scroll.zielX + w - scroll.startX) * p;
+  const gy = scroll.startY + (scroll.zielY + h - scroll.startY) * p;
+  zeichneGolda(Math.round(gx - camX), Math.round(gy - camY));
+  zeichneLeiste();
 }
 
 // =====================================================

@@ -7,7 +7,7 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 - **Schritt 1 (fertig):** Golda (Schildkröte mit Irokese und Kapuzenmantel) läuft über den ersten Bildschirm.
 - **Schritt 3 (fertig):** Schwert (A), Bomben (B), Matschlinge als Gegner, Herzen, Taler, Büsche zum Abschneiden, rissige Steine zum Sprengen, Game Over.
 - **Speichern (fertig):** Startbildschirm mit 3 Spielständen und Namenseingabe; speichert automatisch im Browser des Geräts (alle 5 Sekunden und bei wichtigen Ereignissen).
-- Schritt 2: Mehrere Bildschirme, die am Rand weiterscrollen
+- **Schritt 2 (fertig):** Welt aus mehreren Bildschirmen mit Scrollen; Insel (Wald, Lichtung, Dorf, 3 Strand-Bildschirme), zwei begehbare Häuser, Höhle als erster Mini-Dungeon (2 Räume).
 - Schritt 4: Truhen, Schlüssel, Türen und ein kleiner Dungeon
 - Schritt 5: Figuren mit Dialogen
 - Schritt 6: Feinschliff (Geräusche, Spielstand speichern)
@@ -25,4 +25,5 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 
 - `index.html` – die Seite mit dem Spielbildschirm
 - `style.css` – das Aussehen (Konsolen-Gehäuse, Knöpfe)
-- `game.js` – das eigentliche Spiel (Figuren, Karte, Steuerung)
+- `welt.js` – **alle Karten** (Insel, Häuser, Dungeons) zum Bearbeiten: Buchstaben = Kacheln, dazu Gegner und Türen
+- `game.js` – das eigentliche Spiel (Figuren, Steuerung, Kämpfe, Speichern)
