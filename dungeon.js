@@ -172,21 +172,57 @@ Object.assign(BILDER, {
 for (const k in BILDER_GEGNER) BILDER[k] = BILDER_GEGNER[k];
 for (const k in BILDER_ALLIGATOR) BILDER["alli_" + k] = BILDER_ALLIGATOR[k];
 for (const k in BILDER_RATTENKOENIG) BILDER["koenig_" + k] = BILDER_RATTENKOENIG[k];
+for (const k in BILDER_VORLAGEN) BILDER[k] = BILDER_VORLAGEN[k];   // Julinas Vorlagen ersetzen meine Zeichnungen
 for (const name in BILDER) if (!FERTIG[name]) FERTIG[name] = baueBild(BILDER[name]);
 
 Object.assign(KACHELN, {
   "Q": { bild: "gullyOffen", fest: false, tuer: true },                      // offener Gully
-  "l": { bild: "leiter", fest: false, tuer: true },                          // Leiter nach oben
+  "l": { bild: "leiterwand", fest: false, tuer: true },                      // Leiter nach oben
   "~": { bild: "wasser", fest: true },                                       // Kanalwasser
-  "Z": { bild: "rad", fest: true, sprich: "rad" },                           // Schleusenrad
+  "Z": { bild: "rad_klemmt", fest: true, sprich: "rad", untergrund: "kboden" },  // Schleusenrad (eingerostet)
+  "z": { bild: "rad_dreht", fest: true, sprich: "rad", untergrund: "kboden" },   // Schleusenrad (geht wieder)
+  "m": { bild: "stalagmit", fest: true, untergrund: "salzboden" },
   "j": { bild: "haken", fest: true, untergrund: "wasser1" },                 // Schlüssel am Haken
   "T": { bild: "schlosstuer", fest: true, sprich: "tuerZu" },                // verschlossene Tür
-  "P": { bild: "rohr", fest: true, sprich: "rohr", schlagbar: "oelRohr" },   // Rohr der Pizzeria
+  "P": { bild: "pizzawand", fest: true, sprich: "rohr", schlagbar: "oelRohr" },   // Rohr der Pizzeria
   "u": { bild: "salzboden", fest: false },
   "v": { bild: "salzboden", fest: true },                                    // unsichtbare Grenze
   "Y": { bild: "salzblock", fest: true, schiebbar: true },
   "n": { bild: "salzdeko", fest: true, untergrund: "salzboden" },
 });
+
+// =====================================================
+//  WELCHES BILD BEKOMMT EINE KACHEL?
+//  Kanalisation und Salzhöhle haben eigene Mauern und Böden.
+// =====================================================
+const GEBIETS_BILDER = {
+  kanal: { x: "kwand", d: "kboden" },
+  hoehle: { u: "salzboden", d: "salzboden", a: "salzeingang" },
+};
+
+function bildFuerKachel(kachel, k, s, z, wasserBild) {
+  const zeichen = k[z][s];
+  const g = ort.gebiet;
+  if (g === "kanal" && zeichen === "~") return Math.floor(bildZaehler / 40) % 2 === 0 ? "kwasser1" : "kwasser2";
+  if (g === "hoehle" && zeichen === "x") return salzwandFuer(k, s, z);
+  const skin = GEBIETS_BILDER[g];
+  if (skin && skin[zeichen]) return skin[zeichen];
+  return kachel.bild === "wasser" ? wasserBild : kachel.bild;
+}
+
+// Höhlenwand: je nachdem, wo der freie Boden liegt, ein anderes Wandstück
+function salzwandFuer(k, s, z) {
+  const frei = (ss, zz) => {
+    if (zz < 0 || zz >= ZEILEN || ss < 0 || ss >= SPALTEN) return false;
+    const kk = KACHELN[k[zz][ss]];
+    return kk && !kk.fest;
+  };
+  if (frei(s, z + 1)) return "salzwand_s";
+  if (frei(s, z - 1)) return "salzwand_n";
+  if (frei(s + 1, z)) return "salzwand_o";
+  if (frei(s - 1, z)) return "salzwand_w";
+  return "salzfels";
+}
 
 // =====================================================
 //  KARTEN-ÄNDERUNGEN, DIE VON FLAGS ABHÄNGEN
@@ -483,7 +519,8 @@ function zeichneMenue() {
     ctx.fillRect(x, y, 26, 26);
     ctx.fillStyle = FARBEN[0];
     ctx.fillRect(x + 1, y + 1, 24, 24);
-    ctx.drawImage(FERTIG[GADGET_INFO[name].bild], x + 5, y + 5, 16, 16);
+    const ib = FERTIG[GADGET_INFO[name].bild], f = 16 / Math.max(ib.width, ib.height);
+    ctx.drawImage(ib, x + 13 - Math.round(ib.width * f / 2), y + 13 - Math.round(ib.height * f / 2), Math.round(ib.width * f), Math.round(ib.height * f));
     if (spielstand.auswahlB === name) zeichneText("B", x + 20, y + 19, 3);
   });
   if (liste.length) zeichneTextMitte(GADGET_INFO[liste[menuePos]].name, 60, 2);
@@ -816,8 +853,7 @@ function zeichneGegner() {
     if (g.typ === "matschling") {
       bild = g.hupf > 0 || Math.floor(bildZaehler / 20) % 2 === 0 ? "matsch2" : "matsch1";
     } else if (g.typ === "schnecke") {
-      bild = lauf ? "schnecke_1" : "schnecke_2";
-      spiegeln = g.richtung === "links";
+      bild = "schnecke_" + g.richtung + (lauf ? "1" : "2");
     } else if (g.typ === "alligator") {
       const pose = g.zustand === "angriff" ? "angriff" : g.zustand === "umgekippt" ? "steht" : lauf ? "lauf1" : "lauf2";
       bild = "alli_" + (g.zustand === "umgekippt" ? "unten" : g.richtung) + "_" + pose;

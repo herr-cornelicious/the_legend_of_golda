@@ -33,6 +33,6 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 - `style.css` – das Aussehen (Konsolen-Gehäuse, Knöpfe)
 - `texte.js` – **alle Dialoge** zum Ändern
 - `dungeon.js` – Inventar, Gadgets, Rätsel, Gegner und Bosse
-- `bilder_gegner.js`, `bilder_bosse.js` – die umgewandelten Zeichnungen
+- `bilder_gegner.js`, `bilder_bosse.js`, `bilder_vorlagen.js` – die umgewandelten Zeichnungen
 - `welt.js` – **alle Karten** (Insel, Häuser, Dungeons) zum Bearbeiten: Buchstaben = Kacheln, dazu Gegner und Türen
 - `game.js` – das eigentliche Spiel (Figuren, Steuerung, Kämpfe, Speichern)

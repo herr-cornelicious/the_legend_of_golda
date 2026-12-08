@@ -1881,7 +1881,7 @@ function aktualisiereSachen() {
 // Was unter Steinen liegt: im Dungeon Steinboden, am Strand Sand, sonst Gras
 function untergrundFuer(kachel, k, s, z) {
   if (kachel.untergrund !== "auto") return kachel.untergrund;
-  if (GEBIETE[ort.gebiet].art === "dungeon") return "dboden";
+  if (GEBIETE[ort.gebiet].art === "dungeon") return (GEBIETS_BILDER[ort.gebiet] || {}).d || "dboden";
   const nachbarn = [[s - 1, z], [s + 1, z], [s, z - 1], [s, z + 1]];
   for (const [ns, nz] of nachbarn) {
     if (k[nz] && k[nz][ns] === "S") return "sand";
@@ -1897,7 +1897,7 @@ function zeichneKarte(k = karte, ox = 0, oy = 0) {
       const x = s * KACHEL + ox, y = z * KACHEL + oy;
       if (x <= -KACHEL || x >= BREITE || y <= -KACHEL || y >= ZEILEN * KACHEL) continue;
       if (kachel.untergrund) ctx.drawImage(FERTIG[untergrundFuer(kachel, k, s, z)], x, y);
-      const name = kachel.bild === "wasser" ? wasserBild : kachel.bild;
+      const name = bildFuerKachel(kachel, k, s, z, wasserBild);
       const b = FERTIG[name];
       // große Bilder (z. B. Wachen) ragen nach oben aus der Kachel
       ctx.drawImage(b, x - Math.round((b.width - 16) / 2), y - (b.height - 16));

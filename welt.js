@@ -313,7 +313,7 @@ const GEBIETE = {
           gegner: [],
           aenderungen: [{
             wenn: "schleuse",
-            setze: [[7, 1, "d"], [8, 1, "d"], [7, 2, "d"], [8, 2, "d"], [7, 3, "d"], [8, 3, "d"],
+            setze: [[2, 1, "z"], [7, 1, "d"], [8, 1, "d"], [7, 2, "d"], [8, 2, "d"], [7, 3, "d"], [8, 3, "d"],
                     [7, 4, "d"], [8, 4, "d"], [7, 5, "d"], [8, 5, "d"], [7, 6, "d"], [8, 6, "d"]],
           }],
           gegenstaende: [{ art: "schluessel", s: 8, z: 2, wenn: "schleuse", flag: "schluessel1" }],
