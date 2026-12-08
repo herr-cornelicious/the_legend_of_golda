@@ -966,6 +966,7 @@ function baueKarte(gebiet, bx, by) {
       k[Number(t[4])][Number(t[3])] = bodenNachSprengen(gebiet);
     }
   }
+  wendeAenderungenAn(k, gebiet, bx, by);
   return k;
 }
 
@@ -1041,6 +1042,8 @@ function neuerSpielstand(name) {
     taler: 0, bomben: 0,
     gadgets: [],               // gefundene Gadgets, z. B. "bomben"
     flags: {},                 // was schon passiert ist, z. B. intro: true
+    auswahlB: null,            // welches Gadget auf dem B-Knopf liegt
+    schluessel: 0,             // kleine Schlüssel im Dungeon
     zutaten: [],               // gefundene Stoffe für den großen Trank (kommt später)
     gesprengt: [],             // z. B. "insel:1:0:8:1" = Stein auf Insel-Bildschirm (1,0), Kachel (8,1)
     ort: { ...START },
@@ -1073,6 +1076,8 @@ function spielstandAnpassen(st) {
   st.zutaten = st.zutaten || [];
   if (!st.gadgets) st.gadgets = st.bomben > 0 ? ["bomben"] : [];
   if (!st.flags) st.flags = { intro: true };   // alte Spielstände überspringen die Anfangsszene
+  if (st.auswahlB === undefined) st.auswahlB = st.gadgets[0] || null;
+  if (!st.schluessel) st.schluessel = 0;
 }
 
 function neueGolda(st) {
@@ -1123,25 +1128,17 @@ function spielStarten(nr) {
 function betreteBildschirm(gebiet, bx, by) {
   ort.gebiet = gebiet; ort.bx = bx; ort.by = by;
   karte = baueKarte(gebiet, bx, by);
-  gegner = (bildschirm(gebiet, bx, by).gegner || []).map(([s, z]) => neuerMatschling(s, z));
+  gegner = (bildschirm(gebiet, bx, by).gegner || []).map(erzeugeGegner).filter((g) => g);
   bomben = [];
+  lachen = [];
+  geschosse = [];
   explosionen = [];
   puffs = [];
   sachen = [];   // Herzen, Taler, Bomben zum Aufsammeln
   figuren = (bildschirm(gebiet, bx, by).figuren || [])
     .filter((f) => !f.wenn || spielstand.flags[f.wenn])
     .map((f) => ({ ...f, x: f.s * KACHEL, y: f.z * KACHEL }));
-}
-
-function neuerMatschling(s, z) {
-  return {
-    x: s * KACHEL, y: z * KACHEL,
-    leben: 2,
-    warten: 30 + Math.floor(Math.random() * 60),
-    hupf: 0, dx: 0, dy: 0,
-    schutz: 0,
-    stoss: { x: 0, y: 0, zeit: 0 },
-  };
+  ladeGegenstaende();
 }
 
 // =====================================================
@@ -1156,6 +1153,7 @@ const TASTEN = {
 };
 let knopfA = false, knopfB = false;   // werden einmal pro Druck ausgelöst
 let tasteEnter = false;
+let tasteStart = false;                // Menü öffnen (Touch-Knopf START oder Taste M)
 const angetippt = { oben: false, unten: false, links: false, rechts: false }; // für Menüs
 let getippt = [];                     // Buchstaben von der Tastatur (Namenseingabe)
 
@@ -1174,6 +1172,7 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "Space" || e.code === "KeyJ") { knopfA = true; e.preventDefault(); }
   if (e.code === "KeyK" || e.code === "KeyX") { knopfB = true; e.preventDefault(); }
   if (e.code === "Enter") { tasteEnter = true; e.preventDefault(); }
+  if (e.code === "KeyM" && modus !== "name") { tasteStart = true; e.preventDefault(); }
 });
 window.addEventListener("keyup", (e) => {
   const r = TASTEN[e.code];
@@ -1212,6 +1211,7 @@ kreuz.addEventListener("pointercancel", kreuzLoslassen);
 
 document.getElementById("knopf-a").addEventListener("pointerdown", (e) => { e.preventDefault(); knopfA = true; });
 document.getElementById("knopf-b").addEventListener("pointerdown", (e) => { e.preventDefault(); knopfB = true; });
+document.getElementById("knopf-start").addEventListener("pointerdown", (e) => { e.preventDefault(); tasteStart = true; });
 
 // =====================================================
 //  HILFSFUNKTIONEN
@@ -1219,7 +1219,10 @@ document.getElementById("knopf-b").addEventListener("pointerdown", (e) => { e.pr
 function ueberlappen(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
-function koerper(f) { return { x: f.x + 3, y: f.y + 4, w: 10, h: 12 }; }
+function koerper(f) {
+  if (f.box) return { x: f.x + f.box.ox, y: f.y + f.box.oy, w: f.box.w, h: f.box.h };
+  return { x: f.x + 3, y: f.y + 4, w: 10, h: 12 };
+}
 
 // Dreht einen Versatz (gedacht für "nach oben") in Goldas Blickrichtung
 function drehe(ox, oy, richtung) {
@@ -1266,13 +1269,6 @@ function goldaGetroffen(schaden, vonX, vonY) {
   if (golda.herzen === 0) { modus = "vorbei"; speichern(); }
 }
 
-function gegnerGetroffen(g, schaden, richtX, richtY) {
-  if (g.schutz > 0) return;
-  g.leben -= schaden;
-  g.schutz = 20;
-  g.stoss = { x: richtX * 2, y: richtY * 2, zeit: 8 };
-}
-
 // =====================================================
 //  SPIEL-LOGIK (60 Mal pro Sekunde)
 // =====================================================
@@ -1290,10 +1286,11 @@ function aktualisieren() {
   } else if (modus === "scroll") aktualisiereScroll();
   else if (modus === "tuer") aktualisiereTuer();
   else if (modus === "text") aktualisiereText();
+  else if (modus === "menue") aktualisiereMenue();
   else if (modus === "szene") aktualisiereSzene();
   else aktualisiereSpiel();
 
-  knopfA = knopfB = tasteEnter = false;
+  knopfA = knopfB = tasteEnter = tasteStart = false;
   for (const k in angetippt) angetippt[k] = false;
   getippt = [];
 }
@@ -1462,6 +1459,7 @@ function versucheSprechen() {
 function sprich(id) {
   const flags = spielstand.flags;
   golda.laeuft = false;
+  if (sprichDungeon(id)) return;
   if (id === "goldie") {
     zeigeText(flags.goldie ? TEXTE.goldie.danach : TEXTE.goldie.erstes);
     flags.goldie = true;
@@ -1572,7 +1570,7 @@ function starteIntro() {
     { art: "text", texte: TEXTE.intro.nachBeben },
     { art: "tu", was: () => {
       // Matschlinge tauchen mit einem Puff auf
-      gegner = (aktuellerBildschirm().gegner || []).map(([s, z]) => neuerMatschling(s, z));
+      gegner = (aktuellerBildschirm().gegner || []).map(erzeugeGegner).filter((g) => g);
       for (const g of gegner) puffAn(g.x, g.y);
     } },
     { art: "warte", zeit: 30 },
@@ -1589,11 +1587,15 @@ function starteIntro() {
 let speicherUhr = 0;
 
 function aktualisiereSpiel() {
-  if (tasteEnter) knopfA = true;
+  if (tasteEnter || tasteStart) { oeffneMenue(); return; }
   aktualisiereGolda();
+  if (modus !== "spiel") return;
   aktualisiereBomben();
   aktualisiereGegner();
   aktualisiereSachen();
+  aktualisiereGegenstaende();
+  aktualisiereLachen();
+  aktualisiereGeschosse();
 
   for (const p of puffs) p.zeit--;
   puffs = puffs.filter((p) => p.zeit > 0);
@@ -1622,12 +1624,12 @@ function aktualisiereGolda() {
     golda.schlag = SCHLAG_DAUER;
   }
 
-  // B = Bombe legen
-  if (knopfB && hatGadget("bomben") && golda.bomben > 0 && bomben.length === 0) {
-    const r = RICHTUNG[golda.richtung];
-    bomben.push({ x: golda.x + r.x * 12, y: golda.y + r.y * 12, zuender: 90 });
-    golda.bomben--;
-  }
+  // B = ausgewähltes Gadget benutzen (Bomben, Pömpel, Öl ...)
+  if (knopfB && golda.schlag === 0) benutzeB();
+  if (modus !== "spiel") return;
+
+  // Auf Öl oder Schleim rutscht Golda weiter
+  if (goldaRutscht()) { pruefeTuer(); pruefeRand(); return; }
 
   // Während des Schwerthiebs bleibt Golda stehen
   if (golda.schlag > 0) {
@@ -1650,7 +1652,11 @@ function aktualisiereGolda() {
     else golda.richtung = "rechts";
   }
 
+  const vorher = { x: golda.x, y: golda.y };
   bewegeGolda(dx, dy);
+  if (golda.x === vorher.x && golda.y === vorher.y) pruefeSchieben(dx, dy);
+  else golda.schieben = 0;
+  pruefeRutschen(dx, dy);
 
   golda.laeuft = dx !== 0 || dy !== 0;
   golda.schritt = golda.laeuft ? golda.schritt + 1 : 0;
@@ -1784,6 +1790,7 @@ function schwertTrifft() {
       puffAn(s * KACHEL, z * KACHEL);
       vielleichtBeute(s * KACHEL, z * KACHEL, 0.35);
     }
+    if (k && k.schlagbar) schlagGegenKachel(s, z, k);
   }
 }
 
@@ -1831,53 +1838,6 @@ function explodiere(cx, cy) {
       }
     }
   }
-}
-
-function aktualisiereGegner() {
-  for (const g of gegner) {
-    if (g.schutz > 0) g.schutz--;
-
-    if (g.stoss.zeit > 0) {
-      g.stoss.zeit--;
-      const nx = g.x + g.stoss.x, ny = g.y + g.stoss.y;
-      if (passt(nx, g.y, GEGNER_FUSS)) g.x = nx;
-      if (passt(g.x, ny, GEGNER_FUSS)) g.y = ny;
-      continue;
-    }
-
-    if (g.hupf > 0) {
-      // Matschling hüpft ein Stück
-      g.hupf--;
-      const nx = g.x + g.dx, ny = g.y + g.dy;
-      if (passt(nx, g.y, GEGNER_FUSS)) g.x = nx; else g.dx = 0;
-      if (passt(g.x, ny, GEGNER_FUSS)) g.y = ny; else g.dy = 0;
-    } else if (--g.warten <= 0) {
-      // Neue Richtung: meistens zufällig, manchmal auf Golda zu
-      let rx, ry;
-      if (Math.random() < 0.4) {
-        rx = Math.sign(golda.x - g.x); ry = Math.sign(golda.y - g.y);
-        if (Math.random() < 0.5) rx = 0; else ry = 0;
-      } else {
-        const r = Object.values(RICHTUNG)[Math.floor(Math.random() * 4)];
-        rx = r.x; ry = r.y;
-      }
-      g.dx = rx * 0.75; g.dy = ry * 0.75;
-      g.hupf = 20;
-      g.warten = 30 + Math.floor(Math.random() * 50);
-    }
-
-    // Berührt Golda?
-    if (ueberlappen(koerper(g), koerper(golda))) goldaGetroffen(1, g.x, g.y);
-  }
-
-  // Besiegte Gegner verschwinden mit einem Puff
-  for (const g of gegner) {
-    if (g.leben <= 0) {
-      puffAn(Math.round(g.x), Math.round(g.y));
-      vielleichtBeute(Math.round(g.x), Math.round(g.y), 0.7);
-    }
-  }
-  gegner = gegner.filter((g) => g.leben > 0);
 }
 
 function aktualisiereSachen() {
@@ -1971,14 +1931,6 @@ function zeichneSchwert() {
   ctx.restore();
 }
 
-function zeichneGegner() {
-  for (const g of gegner) {
-    if (g.schutz > 0 && Math.floor(g.schutz / 2) % 2 === 0) continue;
-    const bild = g.hupf > 0 || Math.floor(bildZaehler / 20) % 2 === 0 ? "matsch2" : "matsch1";
-    zeichneFigur(FERTIG[bild], g.x, g.y, false);
-  }
-}
-
 function zeichneBomben() {
   for (const b of bomben) {
     // kurz vor der Explosion blinkt die Bombe schneller
@@ -2016,10 +1968,8 @@ function zeichneLeiste() {
 
   // B: Bomben
   zeichneText("B", 2, y0 + 5);
-  if (hatGadget("bomben")) {
-    ctx.drawImage(FERTIG.iconBombe, 9, y0 + 4);
-    zeichneText(zahl(golda.bomben, 2), 18, y0 + 5);
-  }
+  zeichneBSlot(y0);
+  zeichneSchluessel(y0);
 
   // A: Schwert
   zeichneText("A", 36, y0 + 5);
@@ -2134,7 +2084,9 @@ function zeichnen() {
   ctx.save();
   if (beben > 0) ctx.translate(Math.round(Math.random() * 4 - 2), Math.round(Math.random() * 4 - 2));
   zeichneKarte();
+  zeichneLachen();
   zeichneSachen();
+  zeichneGegenstaende();
   zeichneBomben();
   zeichneFiguren();
   zeichneGegner();
@@ -2143,6 +2095,7 @@ function zeichnen() {
   zeichneEffekte();
   ctx.restore();
   zeichneLeiste();
+  if (modus === "menue") zeichneMenue();
   if (dialog) zeichneTextfeld();
   if (modus === "vorbei") zeichneSpielVorbei();
   if (modus === "tuer") {

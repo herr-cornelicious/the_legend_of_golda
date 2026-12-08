@@ -11,7 +11,11 @@
 //   Drinnen:  w Wand  b Holzboden  e Ausgang (Fußmatte)  t Tisch  k Kessel
 //             y Bett (speichern)  r Regal  c Kaffeevollautomat (Herzen)
 //   Schild:   s Ortsschild
-//   Dungeon:  x Mauer  d Steinboden  a Ausgang (Treppe)
+//   Dungeon:  x Mauer  d Steinboden  a Ausgang (Treppe)  ~ Kanalwasser  l Leiter
+//             Z Schleusenrad  j Schlüssel am Haken  T verschlossene Tür  P Rohr (Pizzeria)
+//             u Salzboden  v Salzboden (nicht begehbar)  Y Salzblock (schieben)  n Salzkristalle
+//  "aenderungen": wenn ein Flag gesetzt ist, werden Kacheln ersetzt (z. B. Wasser weg)
+//  "gegenstaende": liegen da, bis man sie aufhebt (Schlüssel, Öl, Salz, Herzen)
 //
 //  art: "dungeon" = Dungeon (Steinboden unter Steinen usw.)
 //  "gegner": Liste von [Spalte, Zeile]
@@ -43,7 +47,7 @@ const GEBIETE = {
             "TTTTTTTTTT",
           ],
           gegner: [[2, 5], [7, 5]],
-          tueren: { "5,2": { gebiet: "hoehle", bx: 0, by: 0, x: 72, y: 94 } },
+          tueren: { "5,2": { gebiet: "hoehle", bx: 0, by: 0, x: 32, y: 82 } },
         },
         // (1,0) Lichtung – erst erreichbar, wenn die Kanalisation nicht mehr überläuft
         {
@@ -80,7 +84,12 @@ const GEBIETE = {
           tueren: {
             "2,3": { gebiet: "goldasHaus", bx: 0, by: 0, x: 72, y: 94 },
             "7,3": { gebiet: "goldiesHaus", bx: 0, by: 0, x: 72, y: 94 },
+            "4,2": { gebiet: "kanal", bx: 0, by: 3, x: 32, y: 50 },
           },
+          aenderungen: [
+            { wenn: "gullyOffen", setze: [[4, 2, "Q"]] },
+            { wenn: "dungeon1", setze: [[3, 1, "."], [4, 1, "."], [5, 1, "p"], [6, 1, "."]] },
+          ],
         },
         // (2,1) Dorf Ost: Labor des Professors
         {
@@ -204,41 +213,263 @@ const GEBIETE = {
     ]],
   },
 
-  // ---------------- DUNGEON 1: DIE HÖHLE ----------------
+  // ---------------- DUNGEON 1, TEIL A: DIE GLUCKERNDE KANALISATION ----------------
+  //        Spalte 0          Spalte 1          Spalte 2        Spalte 3
+  // Zeile 0: K4 Schleimgang   K3 Krabbelraum    K8 Alligator    K9 Rissige Wand
+  // Zeile 1: K7 Öl-Rohr       K2 Schleuse       K6 Tür          –
+  // Zeile 2: –                K1 Einstieg       –               –
+  // Zeile 3: R1 Rohr (Leiter) R2 Rohr           –               –
+  kanal: {
+    art: "dungeon",
+    raster: [
+      [
+        // K4 Schleimgang
+        {
+          karte: [
+            "xxxxxxxxxx",
+            "xddddddddx",
+            "xd~~~~~ddx",
+            "xddddddddd",
+            "xddddddddd",
+            "xdd~~~~~dx",
+            "xddddddddx",
+            "xxddxxxxxx",
+          ],
+          gegner: [[4, 1, "schnecke"], [6, 6, "schnecke"], [5, 3, "schnecke"]],
+        },
+        // K3 Krabbelraum
+        {
+          karte: [
+            "xxxxxxxxxx",
+            "xddddddddx",
+            "xddxddxddx",
+            "dddddddddx",
+            "dddddddddx",
+            "xddxddxddx",
+            "xddddddddx",
+            "xxxxxddxxx",
+          ],
+          gegner: [[2, 1, "kakerlake"], [7, 1, "kakerlake"], [4, 4, "kakerlake"], [7, 6, "silberfisch"]],
+        },
+        // K8 Zwischenboss: Kanal-Alligator (rechts geht's erst nach dem Sieg weiter)
+        {
+          karte: [
+            "xxxxxxxxxx",
+            "xddddddddx",
+            "xddddddddx",
+            "xddddddddx",
+            "xddddddddx",
+            "xddddddddx",
+            "xddddddddx",
+            "xxxxxddxxx",
+          ],
+          gegner: [[4, 2, "alligator"]],
+          aenderungen: [{ wenn: "alligator", setze: [[9, 3, "d"], [9, 4, "d"]] }],
+        },
+        // K9 Rissige Wand – dahinter die Treppe zur Salzhöhle
+        {
+          karte: [
+            "xxxxxxxxxx",
+            "xddddxxxxx",
+            "xddddxdddx",
+            "dddddCdadx",
+            "dddddxdddx",
+            "xddddxdddx",
+            "xddddxxxxx",
+            "xxxxxxxxxx",
+          ],
+          gegner: [[2, 2, "ratte"]],
+          tueren: { "7,3": { gebiet: "hoehle", bx: 4, by: 0, x: 112, y: 66 } },
+        },
+      ],
+      [
+        // K7 Öl-Rohr (oben rechts in der Wand: das Abflussrohr der Pizzeria)
+        {
+          karte: [
+            "xxddxxxPxx",
+            "xddddddddx",
+            "xddddddddx",
+            "xddddddddd",
+            "xddddddddd",
+            "xddddddddx",
+            "xddddddddx",
+            "xxxxxxxxxx",
+          ],
+          gegner: [[2, 5, "ratte"], [6, 6, "ratte"]],
+          gegenstaende: [{ art: "oel", s: 7, z: 1, wenn: "oelRohr", flag: "oelGenommen" }],
+        },
+        // K2 Schleuse: Rad (links oben), Wasser mit Schlüssel am Haken
+        {
+          karte: [
+            "xxxxxddxxx",
+            "xdZdddd~~x",
+            "xdddddd~jx",
+            "ddddddd~~d",
+            "ddddddd~~d",
+            "xdddddd~~x",
+            "xdddddd~~x",
+            "xxxxxddxxx",
+          ],
+          gegner: [],
+          aenderungen: [{
+            wenn: "schleuse",
+            setze: [[7, 1, "d"], [8, 1, "d"], [7, 2, "d"], [8, 2, "d"], [7, 3, "d"], [8, 3, "d"],
+                    [7, 4, "d"], [8, 4, "d"], [7, 5, "d"], [8, 5, "d"], [7, 6, "d"], [8, 6, "d"]],
+          }],
+          gegenstaende: [{ art: "schluessel", s: 8, z: 2, wenn: "schleuse", flag: "schluessel1" }],
+        },
+        // K6 Verschlossene Tür (links)
+        {
+          karte: [
+            "xxxxxddxxx",
+            "xddddddddx",
+            "xddddddddx",
+            "Tddddddddx",
+            "xddddddddx",
+            "xddddddddx",
+            "xddddddddx",
+            "xxxxxxxxxx",
+          ],
+          gegner: [[3, 2, "kakerlake"], [6, 5, "ratte"]],
+        },
+        null,
+      ],
+      [
+        null,
+        // K1 Einstieg
+        {
+          karte: [
+            "xxxxxddxxx",
+            "xddddddddx",
+            "xddddddddx",
+            "x~~dddd~~x",
+            "xddddddddx",
+            "xddddddddx",
+            "xddddddddx",
+            "xxxxxddxxx",
+          ],
+          gegner: [[2, 2, "ratte"], [7, 5, "ratte"]],
+        },
+        null,
+        null,
+      ],
+      [
+        // R1 Rohr mit Leiter nach oben (zurück ins Dorf)
+        {
+          karte: [
+            "xxxxxxxxxx",
+            "xxxxxxxxxx",
+            "xxxxxxxxxx",
+            "xldddddddd",
+            "xddddddddd",
+            "xxxxxxxxxx",
+            "xxxxxxxxxx",
+            "xxxxxxxxxx",
+          ],
+          gegner: [[7, 3, "ratte"]],
+          tueren: { "1,3": { gebiet: "insel", bx: 1, by: 1, x: 64, y: 50 } },
+        },
+        // R2 Rohr mit Knick nach oben
+        {
+          karte: [
+            "xxxxxddxxx",
+            "xxxxxddxxx",
+            "xxxxxddxxx",
+            "dddddddxxx",
+            "dddddddxxx",
+            "xxxxxxxxxx",
+            "xxxxxxxxxx",
+            "xxxxxxxxxx",
+          ],
+          gegner: [[5, 1, "silberfisch"]],
+        },
+        null,
+        null,
+      ],
+    ],
+  },
+
+  // ---------------- DUNGEON 1, TEIL B: DIE SALZHÖHLE ----------------
+  // Von rechts nach links: S1 Grotte -> S2 Steine -> S3 Kombi -> S4 Vorraum -> S5 Rattenkönig
   hoehle: {
     art: "dungeon",
     raster: [[
-      // (0,0) Eingangsraum
+      // S5 Rattenkönig (Thron oben in der Mitte). Nach dem Sieg: Treppe hinaus in den Wald
       {
         karte: [
           "xxxxxxxxxx",
-          "xddddddddx",
-          "xdxddddxdx",
-          "xddddddddd",
-          "xddddddddd",
-          "xdxddddxdx",
-          "xddddddddx",
-          "xxxxaaxxxx",
+          "xuuvvvvuux",
+          "xuuvvvvuux",
+          "xuuuuuuuuu",
+          "xuuuuuuuuu",
+          "xuuuuuuuux",
+          "xxuuuuuuux",
+          "xxxxxxxxxx",
         ],
-        gegner: [[3, 2], [6, 4]],
-        tueren: {
-          "4,7": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 },
-          "5,7": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 },
-        },
+        gegner: [[4, 2, "rattenkoenig"]],
+        aenderungen: [{ wenn: "rattenkoenig", setze: [[1, 6, "a"]] }],
+        tueren: { "1,6": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 } },
+        gegenstaende: [{ art: "salz", s: 4, z: 4, wenn: "rattenkoenig", flag: "salz" }],
       },
-      // (1,0) zweiter Raum
+      // S4 Vorraum: Herzen und ein Notfall-Kaffeeautomat
       {
         karte: [
           "xxxxxxxxxx",
-          "xddddddddx",
-          "xddCddddCx",
-          "ddddddxddx",
-          "ddddddxddx",
-          "xddddddddx",
-          "xdddddddCx",
+          "xnuuuuuunx",
+          "xuuuuuuuux",
+          "uuuuuuuuuu",
+          "uuuuuuuuux",
+          "xuuuuuuuux",
+          "xnuuucuunx",
           "xxxxxxxxxx",
         ],
-        gegner: [[4, 2], [7, 5], [3, 5]],
+        gegner: [],
+        gegenstaende: [
+          { art: "herz", s: 3, z: 2 }, { art: "herz", s: 6, z: 2 }, { art: "herz", s: 4, z: 5 },
+        ],
+      },
+      // S3 Kombination: Salzblock wegschieben, rissige Wand sprengen, Ratten mit Öl
+      {
+        karte: [
+          "xxxxxxxxxx",
+          "xuuuuuuuux",
+          "xuuuuuuuux",
+          "CYuuuuuuuu",
+          "xuuuuuuuuu",
+          "xuuuuuuuux",
+          "xnuuuuuunx",
+          "xxxxxxxxxx",
+        ],
+        gegner: [[4, 2, "salzratte"], [7, 5, "salzratte"], [5, 5, "salzratte"]],
+      },
+      // S2 Steine (der alte Höhlenraum)
+      {
+        karte: [
+          "xxxxxxxxxx",
+          "xuuuuuuuux",
+          "xuuCuuuuCx",
+          "uuuuuuxuuu",
+          "uuuuuuxuuu",
+          "xuuuuuuuux",
+          "xuuuuuuuCx",
+          "xxxxxxxxxx",
+        ],
+        gegner: [[3, 5, "matschling"], [7, 2, "salzratte"]],
+      },
+      // S1 Salzgrotte: Salzblock aus der Wand schieben
+      {
+        karte: [
+          "xxxxxxxxxx",
+          "xnuuxuuunx",
+          "xuuuYuuuux",
+          "uuuuYuuuax",
+          "uuuuYuuuux",
+          "xuuuxuuuux",
+          "xnuuxuuunx",
+          "xxxxxxxxxx",
+        ],
+        gegner: [[2, 2, "salzratte"], [6, 5, "salzratte"]],
+        tueren: { "8,3": { gebiet: "kanal", bx: 3, by: 0, x: 112, y: 66 } },
       },
     ]],
   },

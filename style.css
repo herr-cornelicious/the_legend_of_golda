@@ -114,3 +114,16 @@ body {
 /* Auf Tablet/Handy etwas schmalere Ränder, damit der Bildschirm größer wird */
 .touch .konsole { padding: 10px 8px 18px; }
 .touch .bildschirm-rahmen { padding: 10px 12px; }
+
+.knopf-start {
+  align-self: flex-end;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: none;
+  background: #6b675f;
+  color: #e0e0e0;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  touch-action: none;
+}

@@ -14,10 +14,12 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 - Schritt 5: Figuren mit Dialogen
 - Schritt 6: Feinschliff (Geräusche, Spielstand speichern)
 
+- **Dungeon 1 (erste Version):** Pömpel von Goldie holen, Gully öffnen, Kanalisation (Rohre, Schleuse, Öl, Schlüssel, Tür, Kanal-Alligator), Salzhöhle (Salzblöcke schieben, Rattenkönig), Salzkristall als 1. Stoff. Inventar mit START/Enter/M.
+
 ## Steuerung
 
-- Computer: Pfeiltasten oder W A S D, Schwert = Leertaste oder J, Bombe = K
-- Tablet/Handy: Steuerkreuz, A = Schwert, B = Bombe
+- Computer: Pfeiltasten oder W A S D, Stock/Ansprechen = Leertaste oder J, Gadget = K, Inventar = Enter oder M
+- Tablet/Handy: Steuerkreuz, A = Stock/Ansprechen, B = Gadget, START = Inventar
 
 ## Ideen für später
 
@@ -30,5 +32,7 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 - `index.html` – die Seite mit dem Spielbildschirm
 - `style.css` – das Aussehen (Konsolen-Gehäuse, Knöpfe)
 - `texte.js` – **alle Dialoge** zum Ändern
+- `dungeon.js` – Inventar, Gadgets, Rätsel, Gegner und Bosse
+- `bilder_gegner.js`, `bilder_bosse.js` – die umgewandelten Zeichnungen
 - `welt.js` – **alle Karten** (Insel, Häuser, Dungeons) zum Bearbeiten: Buchstaben = Kacheln, dazu Gegner und Türen
 - `game.js` – das eigentliche Spiel (Figuren, Steuerung, Kämpfe, Speichern)

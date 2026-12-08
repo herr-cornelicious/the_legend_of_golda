@@ -46,6 +46,85 @@ const TEXTE = {
     danach: [
       "GOLDIE: Prof. Erle wohnt ganz rechts im Dorf. Pass auf dich auf!",
     ],
+    poempel: [
+      "GOLDIE: Ach, der Pömpel! Mein Klo war verstopft, seit die Kanalisation übergelaufen ist.",
+      "GOLDIE: Hier, nimm ihn mit. Er ist ... frisch gewaschen. Fast.",
+    ],
+    nachDungeon: [
+      "GOLDIE: Golda! Die Brühe ist weg und mein Klo geht wieder. Du bist eine Heldin!",
+    ],
+  },
+
+  // ---------- Gefundene Sachen ----------
+  funde: {
+    poempel: [
+      "Du hast den PÖMPEL (Saug-o-Mat 3000) bekommen!",
+      "Drücke START (oder Enter) für das Inventar und lege ihn auf B.",
+    ],
+    oel: [
+      "PLATSCH! Aus dem Rohr der Pizzeria fällt eine Flasche OLIVENÖL!",
+      "Mit B gießt du eine Öllache. Wer darauf tritt, rutscht aus!",
+    ],
+    schluessel: [
+      "Du hast einen SCHLÜSSEL gefunden!",
+    ],
+    salz: [
+      "Du hast den SALZKRISTALL gefunden! Der erste von 8 Stoffen!",
+      "Golda fühlt sich stärker: ein Herz mehr!",
+    ],
+  },
+
+  // ---------- Kanalisation ----------
+  gullyMitPoempel: [
+    "Der Gullydeckel klemmt. Vielleicht hilft der Pömpel? Leg ihn auf B!",
+  ],
+  gullyAuf: [
+    "PLOPP! Der Saug-o-Mat reißt den Deckel hoch. Eine Leiter führt nach unten.",
+  ],
+  rad: {
+    klemmt: [
+      "Das Schleusenrad quietscht und ruckelt ... total eingerostet!",
+    ],
+    geoelt: [
+      "Golda gießt Olivenöl auf das Rad. Jetzt müsste es gehen!",
+    ],
+    dreht: [
+      "Quiiiietsch ... das Rad dreht sich! Gluck, gluck, gluck - das Wasser läuft ab!",
+    ],
+    schluessel: [
+      "Da! Der Schlüssel ist vom Haken gefallen!",
+    ],
+    offen: [
+      "Die Schleuse ist offen.",
+    ],
+  },
+  tuer: {
+    zu: ["Die Tür ist abgeschlossen. Hier braucht man einen Schlüssel."],
+    auf: ["Klick! Die Tür ist offen."],
+  },
+  rohr: [
+    "Aus dem Rohr riecht es nach Pizza ... Da oben ist wohl die Pizzeria.",
+  ],
+  alligator: {
+    auftritt: [
+      "ALLIGATOR: Hey! Wer trampelt durch MEINE Rohre?",
+      "ALLIGATOR: Ich bin hier der Kanalmeister. Und Schildkröten sind nicht angemeldet!",
+    ],
+    besiegt: [
+      "ALLIGATOR: Uff ... rutschig hier unten. Na gut, geh schon durch.",
+    ],
+  },
+  koenig: {
+    auftritt: [
+      "RATTENKÖNIG: Wer wagt es, meinen Thron zu stören?!",
+      "RATTENKÖNIG: Das Salz gehört MIR! Untertanen, packt sie!",
+    ],
+    plopp: [
+      "PLOPP! Der Pömpel saugt den Rattenkönig vom Thron!",
+    ],
+    besiegt: [
+      "RATTENKÖNIG: Nein ... mein Thron ... mein Salz ...",
+    ],
   },
 
   // ---------- Prof. Erle (Biber, Labor) ----------
@@ -58,12 +137,20 @@ const TEXTE = {
       "PROF. ERLE: Aber die Salzratten haben meinen ganzen Vorrat geklaut! Sie hausen hinter der Kanalisation.",
       "PROF. ERLE: Hier, das habe ich gerade erfunden. Das wirst du brauchen!",
     ],
+    holePoempel: [
+      "PROF. ERLE: In die Kanalisation kommst du nur mit meinem Saug-o-Mat 3000!",
+      "PROF. ERLE: Der kriegt jeden Gullydeckel auf. Aber ... den hat Goldie ausgeliehen.",
+    ],
     bomben: [
       "Du hast BOMBEN bekommen!",
       "Drücke B, um eine Bombe zu legen. Damit sprengst du rissige Steine.",
     ],
     danach: [
       "PROF. ERLE: Die Salzratten sind hinter der Kanalisation. Mit Bomben kommst du durch rissige Wände!",
+    ],
+    nachDungeon: [
+      "PROF. ERLE: Salz! Wunderbar! Der erste Stoff für den Gegentrank.",
+      "PROF. ERLE: Und die Brühe im Dorf ist auch weg. Jetzt kommst du nach Norden!",
     ],
   },
 
