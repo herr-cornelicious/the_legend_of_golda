@@ -177,10 +177,10 @@ for (const name in BILDER) if (!FERTIG[name]) FERTIG[name] = baueBild(BILDER[nam
 
 Object.assign(KACHELN, {
   "Q": { bild: "gullyOffen", fest: false, tuer: true },                      // offener Gully
-  "l": { bild: "leiterwand", fest: false, tuer: true },                      // Leiter nach oben
+  "l": { bild: "leiter", fest: false, tuer: true },                      // Leiter nach oben
   "~": { bild: "wasser", fest: true },                                       // Kanalwasser
-  "Z": { bild: "rad_klemmt", fest: true, sprich: "rad", untergrund: "kboden" },  // Schleusenrad (eingerostet)
-  "z": { bild: "rad_dreht", fest: true, sprich: "rad", untergrund: "kboden" },   // Schleusenrad (geht wieder)
+  "Z": { bild: "rad_klemmt", fest: true, sprich: "rad", untergrund: "dboden" },  // Schleusenrad (eingerostet)
+  "z": { bild: "rad_dreht", fest: true, sprich: "rad", untergrund: "dboden" },   // Schleusenrad (geht wieder)
   "m": { bild: "stalagmit", fest: true, untergrund: "salzboden" },
   "j": { bild: "haken", fest: true, untergrund: "wasser1" },                 // Schlüssel am Haken
   "T": { bild: "schlosstuer", fest: true, sprich: "tuerZu" },                // verschlossene Tür
@@ -196,7 +196,7 @@ Object.assign(KACHELN, {
 //  Kanalisation und Salzhöhle haben eigene Mauern und Böden.
 // =====================================================
 const GEBIETS_BILDER = {
-  kanal: { x: "kwand", d: "kboden" },
+  kanal: {},   // Mauern und Böden: die klareren alten Kacheln
   hoehle: { u: "salzboden", d: "salzboden", a: "salzeingang" },
 };
 
@@ -579,7 +579,7 @@ function gegnerGetroffen(g, schaden, richtX, richtY) {
   if (g.schutz > 0) return;
   if (!gegnerVerwundbar(g)) {
     g.schutz = 15;
-    if (g.typ === "alligator" && schaden >= 2) { g.zustand = "umgekippt"; g.uhr = 150; }
+    if (g.typ === "alligator" && schaden >= 2) { g.zustand = "umgekippt"; g.uhr = 200; }
     return;
   }
   g.leben -= schaden;
@@ -589,12 +589,8 @@ function gegnerGetroffen(g, schaden, richtX, richtY) {
   if (g.typ === "rattenkoenig" && g.leben > 0) {
     g.zustand = "thron"; g.uhr = 60; g.bruell = 30;
   }
-  if (g.typ === "alligator" && g.leben > 0) {
-    // steht wieder auf und wischt das Öl unter sich weg – Golda braucht eine neue Lache
-    g.zustand = "laufen"; g.uhr = 90; g.schutz = 40;
-    const l = lacheBei(g.x + 8, g.y + 12);
-    if (l) lachen.splice(lachen.indexOf(l), 1);
-  }
+  // Alligator bleibt liegen: In einer Ohnmacht zählen mehrere Schläge
+  if (g.typ === "alligator") g.schutz = 12;
 }
 
 // Bewegt einen Gegner; liefert false, wenn er irgendwo anstößt
@@ -608,6 +604,12 @@ function gegnerSchritt(g, dx, dy) {
 function richtungZu(dx, dy) {
   if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? "links" : "rechts";
   return dy < 0 ? "oben" : "unten";
+}
+
+// Berührt irgendein Teil der Füße eine Lache?
+function streiftLache(g, art) {
+  const fx = g.x + 8, fy = g.y + 12;
+  return lachen.some((l) => (!art || l.art === art) && Math.hypot(l.s * KACHEL + 8 - fx, l.z * KACHEL + 8 - fy) < 19);
 }
 
 function aufLache(g, art) {
@@ -628,9 +630,10 @@ function aktualisiereGegner() {
     const r = RICHTUNG[g.richtung];
     g.uhr--;
 
-    // Auf Öl rutscht (fast) jeder aus
-    if (g.typ !== "rattenkoenig" && g.zustand !== "dreht" && g.zustand !== "umgekippt" && g.zustand !== "fliegen" && aufLache(g, "oel")) {
-      if (g.typ === "alligator") { g.zustand = "umgekippt"; g.uhr = 150; }
+    // Auf Öl rutscht (fast) jeder aus – der Alligator schon, wenn er die Lache nur streift
+    const aufOel = g.typ === "alligator" ? streiftLache(g, "oel") : aufLache(g, "oel");
+    if (g.typ !== "rattenkoenig" && !["dreht", "umgekippt", "aufstehen", "fliegen"].includes(g.zustand) && aufOel) {
+      if (g.typ === "alligator") { g.zustand = "umgekippt"; g.uhr = 200; }
       else { g.zustand = "dreht"; g.uhr = 70; }
     }
 
@@ -670,7 +673,7 @@ function aktualisiereGegner() {
 
     // Berührt Golda?
     const schaden = GEGNER_ARTEN[g.typ].schaden;
-    const harmlos = g.zustand === "dreht" || g.zustand === "umgekippt" || g.typ === "rattenkoenig";
+    const harmlos = ["dreht", "umgekippt", "aufstehen"].includes(g.zustand) || g.typ === "rattenkoenig";
     if (schaden > 0 && !harmlos && ueberlappen(koerper(g), koerper(golda))) goldaGetroffen(schaden, g.x, g.y);
   }
 
@@ -742,7 +745,15 @@ function bewegeAlligator(g, gx, gy, ex, ey) {
     return;
   }
   if (g.zustand === "umgekippt") {
-    if (g.uhr <= 0) { g.zustand = "laufen"; g.uhr = 60; }
+    if (g.uhr <= 0) {
+      // steht auf und wischt das Öl weg – Golda braucht eine neue Lache
+      g.zustand = "aufstehen"; g.uhr = 60;
+      lachen = lachen.filter((l) => !(Math.abs(l.s * KACHEL - g.x) < 24 && Math.abs(l.z * KACHEL - g.y) < 24));
+    }
+    return;
+  }
+  if (g.zustand === "aufstehen") {
+    if (g.uhr <= 0) { g.zustand = "laufen"; g.uhr = 120; }
     return;
   }
   if (g.zustand === "anlauf") {
@@ -855,7 +866,7 @@ function zeichneGegner() {
     } else if (g.typ === "schnecke") {
       bild = "schnecke_" + g.richtung + (lauf ? "1" : "2");
     } else if (g.typ === "alligator") {
-      const pose = g.zustand === "angriff" ? "angriff" : g.zustand === "umgekippt" ? "steht" : lauf ? "lauf1" : "lauf2";
+      const pose = g.zustand === "angriff" ? "angriff" : ["umgekippt", "aufstehen"].includes(g.zustand) ? "steht" : lauf ? "lauf1" : "lauf2";
       bild = "alli_" + (g.zustand === "umgekippt" ? "unten" : g.richtung) + "_" + pose;
       kopfueber = g.zustand === "umgekippt";
     } else if (g.typ === "rattenkoenig") {
