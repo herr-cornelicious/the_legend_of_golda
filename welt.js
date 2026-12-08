@@ -215,18 +215,18 @@ const GEBIETE = {
 
   // ---------------- DUNGEON 1, TEIL A: DIE GLUCKERNDE KANALISATION ----------------
   //        Spalte 0          Spalte 1          Spalte 2        Spalte 3
-  // Zeile 0: K4 Schleimgang   K3 Krabbelraum    K8 Alligator    K9 Rissige Wand
-  // Zeile 1: K7 Öl-Rohr       K2 Schleuse       K6 Tür          –
+  // Zeile 0: K4 Schleim+Öl    K3 Krabbelraum    K8 Alligator    K9 Rissige Wand
+  // Zeile 1: K7 Rattenraum    K2 Schleuse+Tür   K6              –
   // Zeile 2: –                K1 Einstieg       –               –
   // Zeile 3: R1 Rohr (Leiter) R2 Rohr           –               –
   kanal: {
     art: "dungeon",
     raster: [
       [
-        // K4 Schleimgang
+        // K4 Schleimgang – oben in der Wand: das Abflussrohr der Pizzeria (Olivenöl!)
         {
           karte: [
-            "xxxxxxxxxx",
+            "xxxxxxPxxx",
             "xddddddddx",
             "xd~~~~~ddx",
             "xddddddddd",
@@ -236,6 +236,7 @@ const GEBIETE = {
             "xxddxxxxxx",
           ],
           gegner: [[4, 1, "schnecke"], [6, 6, "schnecke"], [5, 3, "schnecke"]],
+          gegenstaende: [{ art: "oel", s: 6, z: 1, wenn: "oelRohr", flag: "oelGenommen" }],
         },
         // K3 Krabbelraum
         {
@@ -283,10 +284,10 @@ const GEBIETE = {
         },
       ],
       [
-        // K7 Öl-Rohr (oben rechts in der Wand: das Abflussrohr der Pizzeria)
+        // K7 Rattenraum – hier kann man das Olivenöl gleich ausprobieren
         {
           karte: [
-            "xxddxxxPxx",
+            "xxddxxxxxx",
             "xddddddddx",
             "xddddddddx",
             "xddddddddd",
@@ -295,8 +296,7 @@ const GEBIETE = {
             "xddddddddx",
             "xxxxxxxxxx",
           ],
-          gegner: [[2, 5, "ratte"], [6, 6, "ratte"]],
-          gegenstaende: [{ art: "oel", s: 7, z: 1, wenn: "oelRohr", flag: "oelGenommen" }],
+          gegner: [[2, 5, "ratte"], [6, 6, "ratte"], [7, 2, "ratte"]],
         },
         // K2 Schleuse: Rad (links oben), Wasser mit Schlüssel am Haken
         {
@@ -304,8 +304,8 @@ const GEBIETE = {
             "xxxxxddxxx",
             "xdZdddd~~x",
             "xdddddd~jx",
-            "ddddddd~~d",
-            "ddddddd~~d",
+            "ddddddd~~T",
+            "ddddddd~~x",
             "xdddddd~~x",
             "xdddddd~~x",
             "xxxxxddxxx",
@@ -318,13 +318,13 @@ const GEBIETE = {
           }],
           gegenstaende: [{ art: "schluessel", s: 8, z: 2, wenn: "schleuse", flag: "schluessel1" }],
         },
-        // K6 Verschlossene Tür (links)
+        // K6 hinter der verschlossenen Tür
         {
           karte: [
             "xxxxxddxxx",
             "xddddddddx",
             "xddddddddx",
-            "Tddddddddx",
+            "dddddddddx",
             "xddddddddx",
             "xddddddddx",
             "xddddddddx",

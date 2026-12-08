@@ -376,7 +376,6 @@ function schlagGegenKachel(s, z, k) {
     spielstand.flags.oelRohr = true;
     ladeGegenstaende();
     for (const g of gegenstaende) puffAn(g.x - 4, g.y - 4);
-    beben = 10;
   }
 }
 

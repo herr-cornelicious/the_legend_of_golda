@@ -1590,6 +1590,7 @@ function aktualisiereSpiel() {
   if (tasteEnter || tasteStart) { oeffneMenue(); return; }
   aktualisiereGolda();
   if (modus !== "spiel") return;
+  if (beben > 0) beben--;
   aktualisiereBomben();
   aktualisiereGegner();
   aktualisiereSachen();
@@ -1702,7 +1703,27 @@ function pruefeRand() {
   else if (golda.x + GOLDA_FUSS.r >= BREITE) rx = 1;
   else if (golda.y + GOLDA_FUSS.o < 0) ry = -1;
   else if (golda.y + GOLDA_FUSS.u >= ZEILEN * KACHEL) ry = 1;
-  if (rx || ry) starteScroll(rx, ry);
+  if (!rx && !ry) return;
+  if (zielFrei(rx, ry)) starteScroll(rx, ry);
+  else {
+    // zurückschieben, als wäre dort eine Wand
+    golda.x = Math.max(-GOLDA_FUSS.l, Math.min(BREITE - 1 - GOLDA_FUSS.r, golda.x));
+    golda.y = Math.max(-GOLDA_FUSS.o, Math.min(ZEILEN * KACHEL - 1 - GOLDA_FUSS.u, golda.y));
+  }
+}
+
+// Ist dort, wo Golda im Nachbarbildschirm ankommt, Platz?
+function zielFrei(rx, ry) {
+  const nk = baueKarte(ort.gebiet, ort.bx + rx, ort.by + ry);
+  const zx = rx === -1 ? BREITE - 16 : rx === 1 ? 0 : golda.x;
+  const zy = ry === -1 ? ZEILEN * KACHEL - 18 : ry === 1 ? -6 : golda.y;
+  const punkte = [[GOLDA_FUSS.l, GOLDA_FUSS.o], [GOLDA_FUSS.r, GOLDA_FUSS.o], [GOLDA_FUSS.l, GOLDA_FUSS.u], [GOLDA_FUSS.r, GOLDA_FUSS.u]];
+  return punkte.every(([ox, oy]) => {
+    const px = zx + ox, py = zy + oy;
+    if (px < 0 || py < 0 || px >= BREITE || py >= ZEILEN * KACHEL) return true;
+    const k = KACHELN[nk[Math.floor(py / KACHEL)][Math.floor(px / KACHEL)]];
+    return k && !k.fest;
+  });
 }
 
 function starteScroll(rx, ry) {
