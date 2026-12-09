@@ -116,11 +116,14 @@ const TEXTE = {
   },
   koenig: {
     auftritt: [
-      "RATTENKÖNIG: Wer wagt es, meinen Thron zu stören?!",
+      "RATTENKÖNIG: Ich bin der Rattenkönig, und diese Toilette ist mein Thron!",
       "RATTENKÖNIG: Das Salz gehört MIR! Untertanen, packt sie!",
     ],
+    tipp: [
+      "GOLDA: Hm ... eine Toilette? Da hilft bestimmt der Pömpel!",
+    ],
     plopp: [
-      "PLOPP! Der Pömpel saugt den Rattenkönig vom Thron!",
+      "PLOPP! Der Pömpel saugt den Rattenkönig vom Thron! Jetzt ist er verwundbar!",
     ],
     besiegt: [
       "RATTENKÖNIG: Nein ... mein Thron ... mein Salz ...",

@@ -1056,7 +1056,7 @@ function speichern() {
   spielstand.maxHerzen = golda.maxHerzen;
   spielstand.taler = golda.taler;
   spielstand.bomben = golda.bomben;
-  if (golda.herzen > 0) {
+  if (golda.herzen > 0 && !bossKampf) {
     spielstand.ort = { gebiet: ort.gebiet, bx: ort.bx, by: ort.by, x: golda.x, y: golda.y, richtung: golda.richtung };
   }
   staende[platz] = spielstand;
@@ -1139,6 +1139,8 @@ function betreteBildschirm(gebiet, bx, by) {
     .filter((f) => !f.wenn || spielstand.flags[f.wenn])
     .map((f) => ({ ...f, x: f.s * KACHEL, y: f.z * KACHEL }));
   ladeGegenstaende();
+  bosstorZu = false;
+  bossKampf = false;
 }
 
 // =====================================================
@@ -1393,6 +1395,13 @@ function zeigeText(liste, danach) {
     const zeilen = umbrechen(text.toUpperCase());   // Großbuchstaben wie früher (ß wird zu SS)
     for (let i = 0; i < zeilen.length; i += 2) seiten.push({ wer, zeilen: zeilen.slice(i, i + 2) });
   }
+  // Läuft schon ein Text? Dann hinten anhängen statt ihn zu ersetzen
+  if (dialog) {
+    dialog.seiten.push(...seiten);
+    const vorher = dialog.danach;
+    dialog.danach = () => { if (vorher) vorher(); if (danach) danach(); };
+    return;
+  }
   dialog = { seiten, seite: 0, sichtbar: 0, zurueck: modus, danach };
   modus = "text";
 }
@@ -1595,6 +1604,7 @@ function aktualisiereSpiel() {
   aktualisiereGegner();
   aktualisiereSachen();
   aktualisiereGegenstaende();
+  pruefeBosstor();
   aktualisiereLachen();
   aktualisiereGeschosse();
 

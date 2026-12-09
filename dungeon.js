@@ -172,7 +172,9 @@ Object.assign(BILDER, {
 for (const k in BILDER_GEGNER) BILDER[k] = BILDER_GEGNER[k];
 for (const k in BILDER_ALLIGATOR) BILDER["alli_" + k] = BILDER_ALLIGATOR[k];
 for (const k in BILDER_RATTENKOENIG) BILDER["koenig_" + k] = BILDER_RATTENKOENIG[k];
-for (const k in BILDER_VORLAGEN) BILDER[k] = BILDER_VORLAGEN[k];   // Julinas Vorlagen ersetzen meine Zeichnungen
+for (const k in BILDER_VORLAGEN) BILDER[k] = BILDER_VORLAGEN[k];
+for (const k in BILDER_KOENIG_FREI) BILDER[k] = BILDER_KOENIG_FREI[k];
+BILDER.gitter = muster((x, y) => (y === 0 || y === 15 || y === 7 ? "3" : x % 4 === 1 ? "3" : x % 4 === 2 ? "2" : "."));   // Julinas Vorlagen ersetzen meine Zeichnungen
 for (const name in BILDER) if (!FERTIG[name]) FERTIG[name] = baueBild(BILDER[name]);
 
 Object.assign(KACHELN, {
@@ -182,6 +184,7 @@ Object.assign(KACHELN, {
   "Z": { bild: "rad_klemmt", fest: true, sprich: "rad", untergrund: "dboden" },  // Schleusenrad (eingerostet)
   "z": { bild: "rad_dreht", fest: true, sprich: "rad", untergrund: "dboden" },   // Schleusenrad (geht wieder)
   "m": { bild: "stalagmit", fest: true, untergrund: "salzboden" },
+  "g": { bild: "gitter", fest: true, untergrund: "salzboden" },              // Gittertor beim Bosskampf
   "j": { bild: "haken", fest: true, untergrund: "wasser1" },                 // Schlüssel am Haken
   "T": { bild: "schlosstuer", fest: true, sprich: "tuerZu" },                // verschlossene Tür
   "P": { bild: "pizzawand", fest: true, sprich: "rohr", schlagbar: "oelRohr" },   // Rohr der Pizzeria
@@ -327,9 +330,7 @@ function benutzeB() {
     const koenig = gegner.find((g) => g.typ === "rattenkoenig");
     const px = golda.x + 8 + r.x * 14, py = golda.y + 8 + r.y * 14;
     if (koenig && koenig.zustand === "thron" && Math.hypot(px - (koenig.x + 8), py - (koenig.y + 4)) < 44) {
-      koenig.zustand = "runter";
-      koenig.uhr = 200;
-      puffAn(koenig.x, koenig.y + 8);
+      koenigRunter(koenig);
       zeigeText(TEXTE.koenig.plopp);
       return;
     }
@@ -564,13 +565,13 @@ function erzeugeGegner([s, z, typ = "matschling"]) {
     schutz: 0, stoss: { x: 0, y: 0, zeit: 0 }, weg: 0,
   };
   if (typ === "alligator") g.box = { ox: 1, oy: -8, w: 14, h: 24 };
-  if (typ === "rattenkoenig") { g.box = { ox: -8, oy: -14, w: 32, h: 30 }; g.zustand = "thron"; g.uhr = 80; g.bruell = 300; }
+  if (typ === "rattenkoenig") { g.box = { ox: -8, oy: -14, w: 32, h: 30 }; g.zustand = "thron"; g.uhr = 80; g.bruell = 300; g.leben = 4; }
   return g;
 }
 
 function gegnerVerwundbar(g) {
   if (g.typ === "alligator") return g.zustand === "umgekippt";
-  if (g.typ === "rattenkoenig") return g.zustand === "runter";
+  if (g.typ === "rattenkoenig") return g.zustand === "benommen" || g.zustand === "laeuft" || g.zustand === "zurueck";
   if (g.typ === "kakerlake") return g.zustand !== "fliegen";
   return true;
 }
@@ -586,8 +587,10 @@ function gegnerGetroffen(g, schaden, richtX, richtY) {
   g.schutz = 20;
   if (!GEGNER_ARTEN[g.typ].boss) g.stoss = { x: richtX * 2, y: richtY * 2, zeit: 8 };
   if (g.typ === "kakerlake" && g.leben > 0) { g.zustand = "fliegen"; g.uhr = 50; }
-  if (g.typ === "rattenkoenig" && g.leben > 0) {
-    g.zustand = "thron"; g.uhr = 60; g.bruell = 30;
+  if (g.typ === "rattenkoenig") {
+    g.getroffen = 30;
+    g.trefferRunde = (g.trefferRunde || 0) + 1;
+    if (g.leben <= 0) { g.leben = 1; g.zustand = "besiegt"; g.uhr = 90; g.schutz = 0; }
   }
   // Alligator bleibt liegen: In einer Ohnmacht zählen mehrere Schläge
   if (g.typ === "alligator") g.schutz = 12;
@@ -668,12 +671,12 @@ function aktualisiereGegner() {
     } else if (g.typ === "alligator") {
       bewegeAlligator(g, gx, gy, ex, ey);
     } else if (g.typ === "rattenkoenig") {
-      bewegeKoenig(g, gx, gy, ex, ey);
+      bewegeKoenig(g);
     }
 
     // Berührt Golda?
     const schaden = GEGNER_ARTEN[g.typ].schaden;
-    const harmlos = ["dreht", "umgekippt", "aufstehen"].includes(g.zustand) || g.typ === "rattenkoenig";
+    const harmlos = ["dreht", "umgekippt", "aufstehen", "benommen", "besiegt", "thron"].includes(g.zustand);
     if (schaden > 0 && !harmlos && ueberlappen(koerper(g), koerper(golda))) goldaGetroffen(schaden, g.x, g.y);
   }
 
@@ -774,39 +777,114 @@ function bewegeAlligator(g, gx, gy, ex, ey) {
   else if (g.uhr <= 0) { g.zustand = "anlauf"; g.uhr = 70; }
 }
 
-// Rattenkönig: sitzt auf dem Thron, wirft Klopapier, ruft Ratten
-function bewegeKoenig(g, gx, gy, ex, ey) {
-  if (!spielstand.flags.koenigGesehen) {
-    spielstand.flags.koenigGesehen = true;
-    zeigeText(TEXTE.koenig.auftritt);
-    return;
-  }
-  if (g.zustand === "runter") {
-    if (g.uhr <= 0) { g.zustand = "thron"; g.uhr = 60; }
-    return;
-  }
-  // auf dem Thron
-  g.richtung = "unten";
-  if (g.uhr <= 0) {
-    const dx = gx - ex, dy = gy - (ey + 4), len = Math.hypot(dx, dy) || 1;
-    geschosse.push({ x: ex - 4, y: ey + 2, dx: dx / len * 1.3, dy: dy / len * 1.3, zeit: 180 });
-    g.wirft = 20;
-    g.uhr = 90 + Math.floor(Math.random() * 40);
-  }
+// Rattenkönig:
+//  thron     – sitzt auf der Toilette, wirft Klopapier, ruft Ratten, ist unverwundbar
+//  benommen  – vom Pömpel heruntergesaugt, liegt kurz da (verwundbar)
+//  laeuft    – läuft auf Golda zu und wirft (verwundbar)
+//  zurueck   – läuft zurück zum Thron
+//  besiegt   – liegt am Boden, dann verschwindet er
+const THRON = { x: 4 * KACHEL, y: 2 * KACHEL };
+
+function koenigWirft(g, ex, ey) {
+  const gx = golda.x + 8, gy = golda.y + 8;
+  const dx = gx - ex, dy = gy - ey, len = Math.hypot(dx, dy) || 1;
+  geschosse.push({ x: ex - 4, y: ey - 4, dx: dx / len * 1.3, dy: dy / len * 1.3, zeit: 180 });
+  g.wirft = 20;
+}
+
+function bewegeKoenig(g) {
   if (g.wirft > 0) g.wirft--;
-  if (--g.bruell <= 0) {
-    g.bruell = 360;
-    g.brueltGerade = 40;
-    const ratten = gegner.filter((x) => x.typ === "ratte").length;
-    if (ratten < 3) {
-      for (const s of [1, 8]) {
-        const neu = erzeugeGegner([s, 4, "ratte"]);
-        puffAn(neu.x, neu.y);
-        gegner.push(neu);
+  if (g.getroffen > 0) g.getroffen--;
+
+  if (g.zustand === "besiegt") {
+    if (g.uhr <= 0) g.leben = 0;
+    return;
+  }
+  if (g.zustand === "thron") {
+    g.richtung = "unten";
+    if (g.uhr <= 0) {
+      koenigWirft(g, g.x + 8, g.y + 22);   // unterhalb der Toilette loswerfen
+      g.uhr = 90 + Math.floor(Math.random() * 40);
+    }
+    if (--g.bruell <= 0) {
+      g.bruell = 360;
+      g.brueltGerade = 40;
+      if (gegner.filter((x) => x.typ === "ratte").length < 3) {
+        for (const s of [1, 8]) {
+          const neu = erzeugeGegner([s, 4, "ratte"]);
+          puffAn(neu.x, neu.y);
+          gegner.push(neu);
+        }
       }
     }
+    if (g.brueltGerade > 0) g.brueltGerade--;
+    return;
   }
-  if (g.brueltGerade > 0) g.brueltGerade--;
+  if (g.zustand === "benommen") {
+    if (g.uhr <= 0) { g.zustand = "laeuft"; g.uhr = 360; g.trefferRunde = 0; }
+    return;
+  }
+  const ex = g.x + 8, ey = g.y + 8;
+  if (g.zustand === "laeuft") {
+    const gx = golda.x + 8, gy = golda.y + 8;
+    g.richtung = richtungZu(gx - ex, gy - ey);
+    const r = RICHTUNG[g.richtung];
+    if (Math.hypot(gx - ex, gy - ey) > 20) gegnerSchritt(g, r.x * 0.7, r.y * 0.7);
+    if (g.uhr % 100 === 50) koenigWirft(g, ex, ey);
+    if (g.uhr <= 0 || g.trefferRunde >= 2) { g.zustand = "zurueck"; g.uhr = 400; }
+    return;
+  }
+  if (g.zustand === "zurueck") {
+    // erst unter den Thron laufen, dann hinaufklettern
+    const zx = THRON.x, zy = THRON.y + KACHEL;
+    const dx = zx - g.x, dy = zy - g.y;
+    if (Math.abs(dx) > 1) { g.richtung = dx < 0 ? "links" : "rechts"; gegnerSchritt(g, Math.sign(dx), 0); }
+    else if (Math.abs(dy) > 1) { g.richtung = dy < 0 ? "oben" : "unten"; gegnerSchritt(g, 0, Math.sign(dy)); }
+    if ((Math.abs(dx) <= 1 && Math.abs(dy) <= 1) || g.uhr <= 0) {
+      g.x = THRON.x; g.y = THRON.y; g.zustand = "thron"; g.uhr = 60; g.bruell = 120;
+      g.box = { ox: -8, oy: -14, w: 32, h: 30 };
+      puffAn(g.x, g.y);
+    }
+  }
+}
+
+// Der Pömpel saugt den König vom Thron
+function koenigRunter(g) {
+  g.zustand = "benommen";
+  g.uhr = 70;
+  g.x = THRON.x;
+  g.y = THRON.y + KACHEL + 2;
+  g.box = { ox: -2, oy: -8, w: 20, h: 24 };
+  g.getroffen = 70;
+  puffAn(g.x, g.y);
+}
+
+// ---------- Bosskampf: Gittertor schließt sich, Speicherpunkt im Raum davor ----------
+let bosstorZu = false;
+let bossKampf = false;
+
+function pruefeBosstor() {
+  const b = aktuellerBildschirm();
+  if (!b.bosstor || bosstorZu || spielstand.flags[b.bosstor.boss]) return;
+  if (golda.x + GOLDA_FUSS.r >= b.bosstor.innen) return;   // erst ganz hineingehen
+  bosstorZu = true;
+  bossKampf = true;
+  // Wer verliert, wacht im Raum davor wieder auf
+  spielstand.ort = { ...b.bosstor.aufwachen };
+  staende[platz] = spielstand;
+  schreibeAlleStaende();
+  for (const [s, z] of b.bosstor.felder) { setzeKachel(s, z, "g"); puffAn(s * KACHEL, z * KACHEL); }
+  beben = 20;
+  const erstesMal = !spielstand.flags.koenigGesehen;
+  spielstand.flags.koenigGesehen = true;
+  zeigeText(erstesMal ? TEXTE.koenig.auftritt.concat(TEXTE.koenig.tipp) : TEXTE.koenig.auftritt);
+}
+
+function oeffneBosstor() {
+  const b = aktuellerBildschirm();
+  if (!b.bosstor) return;
+  for (const [s, z] of b.bosstor.felder) { setzeKachel(s, z, "u"); puffAn(s * KACHEL, z * KACHEL); }
+  bossKampf = false;
 }
 
 function bossBesiegt(g) {
@@ -819,7 +897,9 @@ function bossBesiegt(g) {
     zeigeText(TEXTE.alligator.besiegt);
   } else {
     gegner = gegner.filter((x) => x === g);   // alle Ratten verschwinden
+    geschosse = [];
     ladeGegenstaende();
+    oeffneBosstor();
     zeigeText(TEXTE.koenig.besiegt);
   }
   speichern();
@@ -828,7 +908,7 @@ function bossBesiegt(g) {
 function aktualisiereGeschosse() {
   for (const p of geschosse) {
     p.x += p.dx; p.y += p.dy; p.zeit--;
-    if (istFest(p.x + 4, p.y + 4)) p.zeit = 0;
+    if (kachelZeichen(Math.floor((p.x + 4) / KACHEL), Math.floor((p.y + 4) / KACHEL)) !== "v" && istFest(p.x + 4, p.y + 4)) p.zeit = 0;
     if (p.zeit > 0 && ueberlappen({ x: p.x + 1, y: p.y + 1, w: 6, h: 6 }, koerper(golda))) {
       goldaGetroffen(1, p.x, p.y);
       p.zeit = 0;
@@ -870,8 +950,18 @@ function zeichneGegner() {
       bild = "alli_" + (g.zustand === "umgekippt" ? "unten" : g.richtung) + "_" + pose;
       kopfueber = g.zustand === "umgekippt";
     } else if (g.typ === "rattenkoenig") {
-      const pose = g.zustand === "runter" ? "wuetend" : g.wirft > 0 ? "wirft" : g.brueltGerade > 0 ? "bruellt" : "sitzt";
-      bild = "koenig_unten_" + pose;
+      if (g.zustand === "thron") {
+        const pose = g.wirft > 0 ? "wirft" : g.brueltGerade > 0 ? "bruellt" : "sitzt";
+        bild = "koenig_unten_" + pose;
+      } else {
+        // leere Toilette bleibt stehen
+        zeichneFigur(FERTIG.toilette, THRON.x, THRON.y, false);
+        if (g.zustand === "besiegt") bild = "rk_besiegt";
+        else if (g.getroffen > 0) { bild = "rk_getroffen"; spiegeln = g.richtung === "links"; }
+        else if (g.wirft > 0) { bild = "rk_werfen"; spiegeln = g.richtung === "links"; }
+        else if (g.richtung === "rechts" || g.richtung === "links") { bild = lauf ? "rk_lauf1" : "rk_lauf2"; spiegeln = g.richtung === "links"; }
+        else bild = g.richtung === "oben" ? "rk_hinten" : "rk_vorne";
+      }
     } else {
       // Ratte, Salzratte, Kakerlake, Silberfisch
       let pose = g.richtung;
@@ -884,7 +974,7 @@ function zeichneGegner() {
     }
     const b = FERTIG[bild];
     let x = Math.round(g.x), y = Math.round(g.y);
-    if (g.typ === "rattenkoenig" && g.zustand === "runter") x += (bildZaehler % 4 < 2 ? -1 : 1);
+    if (g.typ === "rattenkoenig" && g.zustand === "laeuft" && (g.richtung === "oben" || g.richtung === "unten")) y -= lauf;
     if (kopfueber) {
       ctx.save();
       ctx.translate(x + 8, y + 8);
@@ -894,7 +984,7 @@ function zeichneGegner() {
     } else zeichneFigur(b, x, y, spiegeln);
 
     // Kringel: benommen
-    if (g.zustand === "dreht" || g.zustand === "umgekippt" || (g.typ === "rattenkoenig" && g.zustand === "runter")) {
+    if (g.zustand === "dreht" || g.zustand === "umgekippt" || g.zustand === "benommen") {
       const w = bildZaehler / 8;
       ctx.drawImage(FERTIG.stern, x + 4 + Math.round(Math.cos(w) * 8), y - 10 + Math.round(Math.sin(w) * 3));
     }

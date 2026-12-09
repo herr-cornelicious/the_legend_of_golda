@@ -407,6 +407,11 @@ const GEBIETE = {
           "xxxxxxxxxx",
         ],
         gegner: [[4, 2, "rattenkoenig"]],
+        // Gittertor schließt sich hinter Golda; wer verliert, wacht im Vorraum (S4) auf
+        bosstor: {
+          boss: "rattenkoenig", innen: 9 * 16 - 4, felder: [[9, 3], [9, 4]],
+          aufwachen: { gebiet: "hoehle", bx: 1, by: 0, x: 80, y: 66, richtung: "links" },
+        },
         aenderungen: [{ wenn: "rattenkoenig", setze: [[1, 6, "a"]] }],
         tueren: { "1,6": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 } },
         gegenstaende: [{ art: "salz", s: 4, z: 4, wenn: "rattenkoenig", flag: "salz" }],
