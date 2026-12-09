@@ -185,6 +185,7 @@ Object.assign(KACHELN, {
   "z": { bild: "rad_dreht", fest: true, sprich: "rad", untergrund: "dboden" },   // Schleusenrad (geht wieder)
   "m": { bild: "stalagmit", fest: true, untergrund: "salzboden" },
   "g": { bild: "gitter", fest: true, untergrund: "salzboden" },              // Gittertor beim Bosskampf
+  "o": { bild: "rohrstueck", fest: true, untergrund: "salzboden" },          // Rohrstück: Deckung vor Klopapier
   "j": { bild: "haken", fest: true, untergrund: "wasser1" },                 // Schlüssel am Haken
   "T": { bild: "schlosstuer", fest: true, sprich: "tuerZu" },                // verschlossene Tür
   "P": { bild: "pizzawand", fest: true, sprich: "rohr", schlagbar: "oelRohr" },   // Rohr der Pizzeria
@@ -550,7 +551,7 @@ const GEGNER_ARTEN = {
   silberfisch: { leben: 1, schaden: 0 },
   schnecke: { leben: 2, schaden: 1 },
   alligator: { leben: 3, schaden: 2, boss: true },
-  rattenkoenig: { leben: 3, schaden: 2, boss: true },
+  rattenkoenig: { leben: 3, schaden: 1, boss: true },
 };
 
 function erzeugeGegner([s, z, typ = "matschling"]) {
@@ -565,7 +566,7 @@ function erzeugeGegner([s, z, typ = "matschling"]) {
     schutz: 0, stoss: { x: 0, y: 0, zeit: 0 }, weg: 0,
   };
   if (typ === "alligator") g.box = { ox: 1, oy: -8, w: 14, h: 24 };
-  if (typ === "rattenkoenig") { g.box = { ox: -8, oy: -14, w: 32, h: 30 }; g.zustand = "thron"; g.uhr = 80; g.bruell = 300; g.leben = 4; }
+  if (typ === "rattenkoenig") { g.box = { ox: -8, oy: -14, w: 32, h: 30 }; g.zustand = "thron"; g.uhr = 80; g.bruell = 400; g.leben = 3; }
   return g;
 }
 
@@ -788,7 +789,7 @@ const THRON = { x: 4 * KACHEL, y: 2 * KACHEL };
 function koenigWirft(g, ex, ey) {
   const gx = golda.x + 8, gy = golda.y + 8;
   const dx = gx - ex, dy = gy - ey, len = Math.hypot(dx, dy) || 1;
-  geschosse.push({ x: ex - 4, y: ey - 4, dx: dx / len * 1.3, dy: dy / len * 1.3, zeit: 180 });
+  geschosse.push({ x: ex - 4, y: ey - 4, dx: dx / len * 1.05, dy: dy / len * 1.05, zeit: 220 });
   g.wirft = 20;
 }
 
@@ -804,12 +805,12 @@ function bewegeKoenig(g) {
     g.richtung = "unten";
     if (g.uhr <= 0) {
       koenigWirft(g, g.x + 8, g.y + 22);   // unterhalb der Toilette loswerfen
-      g.uhr = 90 + Math.floor(Math.random() * 40);
+      g.uhr = 130 + Math.floor(Math.random() * 50);
     }
     if (--g.bruell <= 0) {
-      g.bruell = 360;
+      g.bruell = 480;
       g.brueltGerade = 40;
-      if (gegner.filter((x) => x.typ === "ratte").length < 3) {
+      if (gegner.filter((x) => x.typ === "ratte").length < 2) {
         for (const s of [1, 8]) {
           const neu = erzeugeGegner([s, 4, "ratte"]);
           puffAn(neu.x, neu.y);
@@ -830,7 +831,7 @@ function bewegeKoenig(g) {
     g.richtung = richtungZu(gx - ex, gy - ey);
     const r = RICHTUNG[g.richtung];
     if (Math.hypot(gx - ex, gy - ey) > 20) gegnerSchritt(g, r.x * 0.7, r.y * 0.7);
-    if (g.uhr % 100 === 50) koenigWirft(g, ex, ey);
+    if (g.uhr % 140 === 70) koenigWirft(g, ex, ey);
     if (g.uhr <= 0 || g.trefferRunde >= 2) { g.zustand = "zurueck"; g.uhr = 400; }
     return;
   }

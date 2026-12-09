@@ -14,6 +14,7 @@
 //   Dungeon:  x Mauer  d Steinboden  a Ausgang (Treppe)  ~ Kanalwasser  l Leiter
 //             Z Schleusenrad  j Schlüssel am Haken  T verschlossene Tür  P Rohr (Pizzeria)
 //             u Salzboden  v Salzboden (nicht begehbar)  Y Salzblock (schieben)  n Salzkristalle
+//             o Rohrstück (Deckung beim Rattenkönig)
 //  "aenderungen": wenn ein Flag gesetzt ist, werden Kacheln ersetzt (z. B. Wasser weg)
 //  "gegenstaende": liegen da, bis man sie aufhebt (Schlüssel, Öl, Salz, Herzen)
 //
@@ -401,9 +402,9 @@ const GEBIETE = {
           "xuuvvvvuux",
           "xuuvvvvuux",
           "xuuuuuuuuu",
-          "xuuuuuuuuu",
+          "xuouuuuouu",
           "xuuuuuuuux",
-          "xxuuuuuuux",
+          "xxuuuouuux",
           "xxxxxxxxxx",
         ],
         gegner: [[4, 2, "rattenkoenig"]],
