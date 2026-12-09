@@ -186,6 +186,7 @@ Object.assign(KACHELN, {
   "m": { bild: "stalagmit", fest: true, untergrund: "salzboden" },
   "g": { bild: "gitter", fest: true, untergrund: "salzboden" },              // Gittertor beim Bosskampf
   "o": { bild: "rohrstueck", fest: true, untergrund: "salzboden" },          // Rohrstück: Deckung vor Klopapier
+  "U": { bild: "gullyOffen", fest: false, tuer: true },                      // Rutschrohr nach draußen
   "j": { bild: "haken", fest: true, untergrund: "wasser1" },                 // Schlüssel am Haken
   "T": { bild: "schlosstuer", fest: true, sprich: "tuerZu" },                // verschlossene Tür
   "P": { bild: "pizzawand", fest: true, sprich: "rohr", schlagbar: "oelRohr" },   // Rohr der Pizzeria
@@ -426,8 +427,11 @@ function salzGefunden() {
   golda.maxHerzen += 2;
   golda.herzen = golda.maxHerzen;
   f.dungeon1 = true;
+  f.salz = true;
+  karte = baueKarte(ort.gebiet, ort.bx, ort.by);   // Rutschrohr erscheint
+  puffAn(7 * KACHEL, 6 * KACHEL);
   speichern();
-  zeigeText(TEXTE.funde.salz);
+  zeigeText(TEXTE.funde.salz.concat(TEXTE.rutscheTipp));
 }
 
 // =====================================================
@@ -1006,4 +1010,61 @@ function zeichneSchluessel(y0) {
   if (n <= 0) return;
   ctx.drawImage(FERTIG.iconSchluessel, 92, y0 + 4);
   zeichneText(String(n), 101, y0 + 5);
+}
+
+// =====================================================
+//  RUTSCHROHR: Golda rutscht durch die Kanalisation
+//  und schießt im Dorf aus dem Gully
+// =====================================================
+let rohrRutsche = null;
+// (golda.sprung zählt in aktualisiereSzene herunter)
+const RUTSCH_DAUER = 130;
+
+function starteRutsche(ziel) {
+  rohrRutsche = { ziel, t: 0 };
+  gegner = []; geschosse = []; lachen = [];
+  modus = "rutsche";
+}
+
+function aktualisiereRutsche() {
+  rohrRutsche.t++;
+  if (rohrRutsche.t < RUTSCH_DAUER) return;
+  const z = rohrRutsche.ziel;
+  rohrRutsche = null;
+  betreteBildschirm(z.gebiet, z.bx, z.by);
+  golda.x = z.x; golda.y = z.y;
+  golda.richtung = "unten";
+  golda.laeuft = false;
+  tuerGesperrt = true;
+  const gs = Math.floor((z.x + 8) / KACHEL), gz = Math.floor((z.y + 12) / KACHEL) - 1;
+  starteSzene([
+    { art: "tu", was: () => { puffAn(gs * KACHEL, gz * KACHEL); golda.sprung = 30; beben = 8; } },
+    { art: "warte", zeit: 32 },
+    { art: "text", texte: TEXTE.rutsche },
+  ]);
+}
+
+function zeichneRutsche() {
+  const t = rohrRutsche.t;
+  // dunkles Rohr, dessen Ringe an Golda vorbeisausen
+  ctx.fillStyle = FARBEN[3];
+  ctx.fillRect(0, 0, BREITE, ZEILEN * KACHEL);
+  ctx.fillStyle = FARBEN[2];
+  ctx.fillRect(30, 0, 4, ZEILEN * KACHEL);
+  ctx.fillRect(126, 0, 4, ZEILEN * KACHEL);
+  for (let i = 0; i < 6; i++) {
+    const y = ((i * 26 - t * 5) % 156 + 156) % 156 - 14;
+    ctx.fillStyle = FARBEN[1];
+    ctx.fillRect(30, y, 100, 3);
+    ctx.fillStyle = FARBEN[2];
+    ctx.fillRect(30, y + 3, 100, 2);
+  }
+  // Golda dreht sich beim Rutschen
+  const seiten = ["unten", "rechts", "oben", "links"];
+  const r = seiten[Math.floor(t / 5) % 4];
+  const bild = r === "unten" ? "goldaUnten" : r === "oben" ? "goldaOben" : "goldaSeite";
+  const wackel = Math.round(Math.sin(t / 4) * 10);
+  zeichneFigur(FERTIG[bild], 72 + wackel, 56, r === "links");
+  if (Math.floor(t / 10) % 2 === 0) zeichneTextMitte("WUUUSCH!", 112, 0);
+  zeichneLeiste();
 }

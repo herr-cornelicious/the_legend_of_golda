@@ -74,6 +74,14 @@ const TEXTE = {
     ],
   },
 
+  // ---------- Rutschrohr nach dem Rattenkönig ----------
+  rutsche: [
+    "PLOPP! Golda schießt aus dem Gully - mitten in Bievengeck!",
+  ],
+  rutscheTipp: [
+    "Da hinten hat sich ein Rohr geöffnet. Hinein und ab nach Hause!",
+  ],
+
   // ---------- Kanalisation ----------
   gullyMitPoempel: [
     "Der Gullydeckel klemmt. Vielleicht hilft der Pömpel? Leg ihn auf B!",

@@ -1287,6 +1287,7 @@ function aktualisieren() {
     }
   } else if (modus === "scroll") aktualisiereScroll();
   else if (modus === "tuer") aktualisiereTuer();
+  else if (modus === "rutsche") aktualisiereRutsche();
   else if (modus === "text") aktualisiereText();
   else if (modus === "menue") aktualisiereMenue();
   else if (modus === "szene") aktualisiereSzene();
@@ -1525,6 +1526,7 @@ function naechsterSchritt() { szene.nr++; szene.uhr = 0; szene.gestartet = false
 
 function aktualisiereSzene() {
   if (beben > 0) beben--;
+  if (golda && golda.sprung > 0) golda.sprung--;
   for (const p of puffs) p.zeit--;
   puffs = puffs.filter((p) => p.zeit > 0);
   if (szene.nr >= szene.schritte.length) {
@@ -1776,8 +1778,9 @@ function pruefeTuer() {
   if (tuerGesperrt) return;
   const ziel = (aktuellerBildschirm().tueren || {})[s + "," + z];
   if (!ziel) return;
-  tuerWechsel = { ziel, t: 0 };
   golda.schlag = 0;
+  if (ziel.rutsche) { starteRutsche(ziel); return; }
+  tuerWechsel = { ziel, t: 0 };
   modus = "tuer";
 }
 
@@ -1916,6 +1919,7 @@ function zeichneKarte(k = karte, ox = 0, oy = 0) {
 }
 
 function zeichneGolda(gx = golda.x, gy = golda.y) {
+  if (golda.sprung > 0) gy -= Math.round(Math.sin(golda.sprung / 30 * Math.PI) * 22);   // springt aus dem Gully
   // Blinkt, wenn sie gerade getroffen wurde
   if (modus === "spiel" && golda.schutz > 0 && Math.floor(golda.schutz / 3) % 2 === 0) return;
 
@@ -2112,6 +2116,7 @@ function zeichnen() {
   if (modus === "titel") { zeichneTitel(); return; }
   if (modus === "name") { zeichneNamensEingabe(); return; }
   if (modus === "scroll") { zeichneScroll(); return; }
+  if (modus === "rutsche") { zeichneRutsche(); return; }
   ctx.save();
   if (beben > 0) ctx.translate(Math.round(Math.random() * 4 - 2), Math.round(Math.random() * 4 - 2));
   zeichneKarte();

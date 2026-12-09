@@ -14,7 +14,7 @@
 //   Dungeon:  x Mauer  d Steinboden  a Ausgang (Treppe)  ~ Kanalwasser  l Leiter
 //             Z Schleusenrad  j Schlüssel am Haken  T verschlossene Tür  P Rohr (Pizzeria)
 //             u Salzboden  v Salzboden (nicht begehbar)  Y Salzblock (schieben)  n Salzkristalle
-//             o Rohrstück (Deckung beim Rattenkönig)
+//             o Rohrstück (Deckung beim Rattenkönig)  U Rutschrohr (bringt Golda ins Dorf)
 //  "aenderungen": wenn ein Flag gesetzt ist, werden Kacheln ersetzt (z. B. Wasser weg)
 //  "gegenstaende": liegen da, bis man sie aufhebt (Schlüssel, Öl, Salz, Herzen)
 //
@@ -413,8 +413,15 @@ const GEBIETE = {
           boss: "rattenkoenig", innen: 9 * 16 - 4, felder: [[9, 3], [9, 4]],
           aufwachen: { gebiet: "hoehle", bx: 1, by: 0, x: 80, y: 66, richtung: "links" },
         },
-        aenderungen: [{ wenn: "rattenkoenig", setze: [[1, 6, "a"]] }],
-        tueren: { "1,6": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 } },
+        aenderungen: [
+          { wenn: "rattenkoenig", setze: [[1, 6, "a"]] },
+          { wenn: "salz", setze: [[7, 6, "U"]] },          // Rutschrohr erscheint, sobald das Salz eingesammelt ist
+        ],
+        tueren: {
+          "1,6": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 },
+          // durchs Rohr rutschen und im Dorf aus dem Gully schießen
+          "7,6": { gebiet: "insel", bx: 1, by: 1, x: 64, y: 50, rutsche: true },
+        },
         gegenstaende: [{ art: "salz", s: 4, z: 4, wenn: "rattenkoenig", flag: "salz" }],
       },
       // S4 Vorraum: Herzen und ein Notfall-Kaffeeautomat
