@@ -1504,9 +1504,19 @@ function goldaPasst(x, y) {
 
 function zeichneFiguren() {
   for (const f of figuren) {
-    let bild = f.bild;
-    if (f.laeuft) bild = Math.floor(bildZaehler / 6) % 2 === 0 ? "dana1" : "dana2";
-    zeichneFigur(FERTIG[bild], f.x, f.y, f.spiegeln);
+    let bild = f.bild, spiegeln = f.spiegeln, y = f.y;
+    if (f.laeuft) {
+      // Dana rennt: seitlich mit zwei Laufbildern, nach oben/unten mit Wippen
+      if (f.richtung === "oben" || f.richtung === "unten") {
+        bild = f.richtung === "oben" ? "dana_hinten" : "dana_vorne";
+        y -= Math.floor(bildZaehler / 6) % 2;
+        spiegeln = false;
+      } else {
+        bild = Math.floor(bildZaehler / 6) % 2 === 0 ? "dana_lauf1" : "dana_lauf2";
+        spiegeln = f.richtung === "links";
+      }
+    }
+    zeichneFigur(FERTIG[bild], f.x, y, spiegeln);
   }
 }
 
@@ -1557,7 +1567,7 @@ function aktualisiereSzene() {
     if (!f) { naechsterSchritt(); return; }
     f.laeuft = true;
     const dx = s.x - f.x, dy = s.y - f.y;
-    if (dx !== 0) f.spiegeln = dx < 0;
+    f.richtung = dy < 0 ? "oben" : dy > 0 ? "unten" : dx < 0 ? "links" : "rechts";
     f.x += Math.sign(dx) * Math.min(Math.abs(dx), s.tempo);
     f.y += Math.sign(dy) * Math.min(Math.abs(dy), s.tempo);
     if (f.x === s.x && f.y === s.y) {
@@ -1572,7 +1582,7 @@ function aktualisiereSzene() {
 function starteIntro() {
   golda.x = 3 * KACHEL; golda.y = 2 * KACHEL; golda.richtung = "rechts"; golda.schutz = 0;
   gegner = [];
-  figuren = [{ id: "dana", bild: "dana1", x: 5 * KACHEL, y: 2 * KACHEL, spiegeln: true }];
+  figuren = [{ id: "dana", bild: "dana_links", x: 5 * KACHEL, y: 2 * KACHEL }];
   starteSzene([
     { art: "warte", zeit: 40 },
     { art: "text", texte: TEXTE.intro.anfang },

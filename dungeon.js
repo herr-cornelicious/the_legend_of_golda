@@ -174,6 +174,7 @@ for (const k in BILDER_ALLIGATOR) BILDER["alli_" + k] = BILDER_ALLIGATOR[k];
 for (const k in BILDER_RATTENKOENIG) BILDER["koenig_" + k] = BILDER_RATTENKOENIG[k];
 for (const k in BILDER_VORLAGEN) BILDER[k] = BILDER_VORLAGEN[k];
 for (const k in BILDER_KOENIG_FREI) BILDER[k] = BILDER_KOENIG_FREI[k];
+for (const k in BILDER_DANA) BILDER[k] = BILDER_DANA[k];
 BILDER.gitter = muster((x, y) => (y === 0 || y === 15 || y === 7 ? "3" : x % 4 === 1 ? "3" : x % 4 === 2 ? "2" : "."));   // Julinas Vorlagen ersetzen meine Zeichnungen
 for (const name in BILDER) if (!FERTIG[name]) FERTIG[name] = baueBild(BILDER[name]);
 
@@ -369,6 +370,12 @@ function sprichDungeon(id) {
     } else if (f.dungeon1) zeigeText(TEXTE.goldie.nachDungeon);
     else zeigeText(f.goldie ? TEXTE.goldie.danach : TEXTE.goldie.erstes);
     f.goldie = true;
+    return true;
+  }
+  if (id === "dana") {
+    const dana = figuren.find((x) => x.id === "dana");
+    if (dana) dana.bild = "dana_freut";
+    zeigeText(TEXTE.dana, () => { if (dana) dana.bild = "dana_sitzt"; });
     return true;
   }
   if (id === "gully") {

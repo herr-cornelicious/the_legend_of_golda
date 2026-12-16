@@ -163,7 +163,7 @@ const GEBIETE = {
           "4,7": { gebiet: "insel", bx: 1, by: 1, x: 32, y: 66 },
           "5,7": { gebiet: "insel", bx: 1, by: 1, x: 32, y: 66 },
         },
-        figuren: [{ id: "dana", s: 2, z: 4, bild: "dana1", spiegeln: true, wenn: "intro" }],
+        figuren: [{ id: "dana", s: 2, z: 4, bild: "dana_sitzt", wenn: "intro" }],
       },
     ]],
   },
