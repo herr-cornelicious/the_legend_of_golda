@@ -185,6 +185,10 @@ Object.assign(KACHELN, {
   "Z": { bild: "rad_klemmt", fest: true, sprich: "rad", untergrund: "dboden" },  // Schleusenrad (eingerostet)
   "z": { bild: "rad_dreht", fest: true, sprich: "rad", untergrund: "dboden" },   // Schleusenrad (geht wieder)
   "m": { bild: "stalagmit", fest: true, untergrund: "salzboden" },
+  "!": { bild: "absperrung", fest: true, untergrund: "dboden", sprich: "absperrung" },   // Wahlkampf der Ratten
+  "%": { bild: "wahlschild", fest: true, untergrund: "dboden", sprich: "wahlkampf" },
+  "&": { bild: "absperrung", fest: true, untergrund: "salzboden", sprich: "absperrung" },
+  "$": { bild: "wahlschild", fest: true, untergrund: "salzboden", sprich: "wahlkampf" },
   "g": { bild: "gitter", fest: true, untergrund: "salzboden" },              // Gittertor beim Bosskampf
   "o": { bild: "rohrstueck", fest: true, untergrund: "salzboden" },          // Rohrstück: Deckung vor Klopapier
   "U": { bild: "gullyOffen", fest: false, tuer: true },                      // Rutschrohr nach draußen
@@ -576,6 +580,8 @@ function erzeugeGegner([s, z, typ = "matschling"]) {
     hupf: 0, warten: 30 + Math.floor(Math.random() * 60), dx: 0, dy: 0,
     schutz: 0, stoss: { x: 0, y: 0, zeit: 0 }, weg: 0,
   };
+  // Nach dem Sturz des Rattenkönigs sind die Ratten friedliche Bürger der Republik
+  if ((typ === "ratte" || typ === "salzratte") && spielstand.flags.rattenkoenig) g.friedlich = true;
   if (typ === "alligator") g.box = { ox: 1, oy: -8, w: 14, h: 24 };
   if (typ === "rattenkoenig") { g.box = { ox: -8, oy: -14, w: 32, h: 30 }; g.zustand = "thron"; g.uhr = 80; g.bruell = 400; g.leben = 3; }
   return g;
@@ -590,6 +596,7 @@ function gegnerVerwundbar(g) {
 
 function gegnerGetroffen(g, schaden, richtX, richtY) {
   if (g.schutz > 0) return;
+  if (g.friedlich) { g.schutz = 20; g.stoss = { x: richtX, y: richtY, zeit: 6 }; return; }   // nur ein kleiner Schubs
   if (!gegnerVerwundbar(g)) {
     g.schutz = 15;
     if (g.typ === "alligator" && schaden >= 2) { g.zustand = "umgekippt"; g.uhr = 200; }
@@ -651,6 +658,8 @@ function aktualisiereGegner() {
       if (g.typ === "alligator") { g.zustand = "umgekippt"; g.uhr = 200; }
       else { g.zustand = "dreht"; g.uhr = 70; }
     }
+
+    if (g.friedlich) { g.zustand = "laufen"; bummeln(g, 0.5); continue; }   // bummelt nur herum, tut niemandem etwas
 
     if (g.zustand === "dreht") {
       // dreht sich hilflos im Kreis und rutscht weiter
@@ -1116,3 +1125,43 @@ function pruefeRepublik() {
     { art: "laufe", wer: "republik", x: 170, y: 52, tempo: 2, weg: true },
   ]);
 }
+
+// Bilder für den Wahlkampf der Ratten-Republik
+BILDER.absperrung = [
+  "................",
+  "................",
+  ".33333333333333.",
+  ".30022002200223.",
+  ".30022002200223.",
+  ".33333333333333.",
+  ".3............3.",
+  ".3............3.",
+  ".33333333333333.",
+  ".32200220022003.",
+  ".32200220022003.",
+  ".33333333333333.",
+  ".3............3.",
+  ".3............3.",
+  "333..........333",
+  "................",
+];
+BILDER.wahlschild = [
+  ".33333333333333.",
+  ".30000000000003.",
+  ".30300303333303.",
+  ".30033003000003.",
+  ".30033003333303.",
+  ".30300303000003.",
+  ".30000000000003.",
+  ".33333333333333.",
+  "......3223......",
+  "......3223......",
+  "......3223......",
+  "......3223......",
+  "......3223......",
+  ".....333333.....",
+  "................",
+  "................",
+];
+FERTIG.absperrung = baueBild(BILDER.absperrung);
+FERTIG.wahlschild = baueBild(BILDER.wahlschild);

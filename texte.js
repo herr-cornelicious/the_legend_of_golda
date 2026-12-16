@@ -193,6 +193,14 @@ const TEXTE = {
       "RATTE: Es lebe die Republik! Ich muss los - wir wählen gleich einen Bürgermeister!",
     ],
   },
+  wahlkampf: [
+    "HEUTE WAHLKAMPF! BITTE NICHT STÖREN!",
+    "- Die Ratten-Republik",
+  ],
+  absperrung: [
+    "Eine Absperrung. Dahinter quieken Ratten aufgeregte Wahlreden.",
+    "GOLDA: Hier komme ich heute wohl nicht weiter.",
+  ],
   bruehe: [
     "Igitt! Hier ist die Kanalisation übergelaufen. Da kommt keiner durch.",
   ],

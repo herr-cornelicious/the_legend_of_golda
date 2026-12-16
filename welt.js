@@ -386,6 +386,8 @@ const GEBIETE = {
             "xxxxxxxxxx",
           ],
           gegner: [[5, 1, "silberfisch"]],
+          // nach dem Sieg: Die Ratten machen Wahlkampf – hier geht es nicht weiter
+          aenderungen: [{ wenn: "republik", setze: [[5, 2, "!"], [6, 2, "!"], [4, 3, "%"]] }],
         },
         null,
         null,
@@ -419,7 +421,8 @@ const GEBIETE = {
         },
         aenderungen: [
           { wenn: "rattenkoenig", setze: [[1, 6, "a"]] },
-          { wenn: "salz", setze: [[7, 6, "U"]] },          // Rutschrohr erscheint, sobald das Salz eingesammelt ist
+          { wenn: "salz", setze: [[7, 6, "U"]] },
+          { wenn: "republik", setze: [[9, 3, "&"], [9, 4, "&"], [8, 2, "$"]] },   // Wahlkampf-Absperrung          // Rutschrohr erscheint, sobald das Salz eingesammelt ist
         ],
         tueren: {
           "1,6": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 },
