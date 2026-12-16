@@ -57,6 +57,7 @@ const TEXTE = {
 
   // ---------- Gefundene Sachen ----------
   funde: {
+    glas: ["Du hast ein EINMACHGLAS bekommen!", "Stell es im Menü auf B."],
     hebel: ["Du hast den HEBEL bekommen!", "Stell dich vor einen Felsen oder Baumstamm und drücke B."],
     pfeife: ["Du hast eine DIENSTPFEIFE gefunden!", "Da ist das Wappen der Behörde drauf. Die hat bestimmt ein Nashorn verloren."],
     karte: ["Du hast die WELTKARTE bekommen!", "Stell sie im Menü auf B und drück B, um sie anzusehen."],
@@ -162,17 +163,44 @@ const TEXTE = {
     danach: [
       "PROF. ERLE: Die Salzratten sind hinter der Kanalisation. Mit Bomben kommst du durch rissige Wände!",
     ],
-    hebel: [
+    glas: [
       "PROF. ERLE: Salz! Wunderbar! Der erste Stoff für den Gegentrank.",
       "PROF. ERLE: Probier das mal zu Hause: Salz in warmem Wasser auflösen, einen Faden hineinhängen und ein paar Tage warten.",
       "PROF. ERLE: Dann wachsen am Faden kleine Salzkristalle!",
-      "PROF. ERLE: Und jetzt ab in den Wald im Norden. Da liegen dicke Felsen und Baumstämme herum.",
-      "PROF. ERLE: Dafür habe ich das hier: meinen Archimedes-Hebel!",
+      "PROF. ERLE: Aber was ist im Schloss passiert? Dafür brauche ich eine Probe vom Rauch.",
+      "PROF. ERLE: Im Wald im Norden hüpfen Fliegenpilze herum. Ihre Sporenwolken kommen vom Rauch.",
+      "PROF. ERLE: Nimm dieses Einmachglas. Stell dich in eine Sporenwolke und drück B. Dann bring mir das Glas!",
+    ],
+    wartetAufProbe: [
+      "PROF. ERLE: Der Wald ist im Norden, hinter der Lichtung.",
+      "PROF. ERLE: Lass einen Fliegenpilz hüpfen, stell dich in seine Sporenwolke und drück B. Dann komm zurück!",
+    ],
+    probe: [
+      "PROF. ERLE: Die Sporen! Zeig her ... *schnüffel* ... unters Mikroskop damit.",
+      "PROF. ERLE: Zucker! Und Hefe! Das war kein Unfall - im Schloss hat jemand etwas GEBRAUT!",
+      "PROF. ERLE: Wir müssen herausfinden, wie der Rauch die ganze Insel verändert. Untersuch den Wald weiter.",
+      "PROF. ERLE: Und der nächste Stoff für den Gegentrank ist Zucker. Die Bienen im Wald sollen welchen haben.",
+      "PROF. ERLE: Im Wald liegen aber Felsen und Baumstämme quer. Dafür habe ich das hier: meinen Archimedes-Hebel!",
       "PROF. ERLE: Gib mir einen festen Punkt, und ich hebe die Welt aus den Angeln! ... Oder wenigstens einen Felsen.",
     ],
-    danachHebel: [
-      "PROF. ERLE: Im Wald im Norden hilft dir der Hebel weiter. Viel Glück!",
-    ],
+    schritt: {
+      stamm: [
+        "PROF. ERLE: Im Wald rechts ist eine Baustelle. Oben liegt ein Baumstamm quer über dem Weg.",
+        "PROF. ERLE: Stell dich davor, Hebel auf B, und drück B! Dahinter liegt eine Lichtung, die noch niemand untersucht hat.",
+      ],
+      pfeife: [
+        "PROF. ERLE: Eine Dienstpfeife der Wache? Nashörner gehen nach Hause, wenn es pfeift. Schichtende!",
+        "PROF. ERLE: Geh zum Strand und pfeif! Dann kommst du zum Hafen.",
+      ],
+      bandana: [
+        "PROF. ERLE: Hinter dem Sporennebel im Wald summt es. Da sind die Bienen!",
+        "PROF. ERLE: Im Nebel verläuft man sich. Aber Hundenasen finden jeden Weg - nimm Dana mit!",
+        "PROF. ERLE: Nur: Gegen die Sporen braucht sie ein Tuch vor der Nase. In Bandreas Bazar im Hafen gibt es Halstücher.",
+      ],
+      dana: [
+        "PROF. ERLE: Bind Dana das Bandana um. Dann kann sie mit dir durch den Nebel zu den Bienen!",
+      ],
+    },
     nachDungeon: [
       "PROF. ERLE: Salz! Wunderbar! Der erste Stoff für den Gegentrank.",
       "PROF. ERLE: Und die Brühe im Dorf ist auch weg. Jetzt kommst du nach Norden!",
@@ -201,6 +229,7 @@ const TEXTE = {
   baumstamm: ["Ein umgestürzter Baumstamm versperrt den Weg."],
   felsenTipp: ["GOLDA: Prof. Erle hat bestimmt eine Idee."],
   hebelTipp: ["GOLDA: Dafür habe ich doch den Hebel! Stell ihn auf B und drück B."],
+  // ohne Hebel: Erle hat einen, sobald er die Sporenprobe bekommt
   dornen: ["Autsch! Lauter Dornen."],
   fuchsbau: [
     "Ein Fuchsbau unter der Dornenhecke. Dahinter glitzert etwas.",
@@ -265,6 +294,11 @@ const TEXTE = {
       "Ab jetzt nennen dich alle im Hafen BANDIT!",
     ],
     bandit: ["BANDREA: DU! BANDIT! Ich hab dich genau gesehen ... na ja, fast."],
+  },
+  glas: {
+    gefangen: ["SCHWUPP! Golda fängt die Sporen im Glas ein.", "GOLDA: Schnell zurück zu Prof. Erle!"],
+    leer: ["Hier sind keine Sporen. Stell dich in eine Sporenwolke von einem Fliegenpilz."],
+    voll: ["Im Glas wirbeln die Sporen herum. Bring es zu Prof. Erle!"],
   },
   bandanaFuerDana: ["Das Bandana ist für Dana."],
   republik: {

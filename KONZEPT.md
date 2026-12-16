@@ -46,6 +46,14 @@ Nebenquest-Stoff: Zitronensäure → Brausepulver.
 - **Ballon-Rucksack** – über Wasser und Abgründe gleiten
 - **Schienen-Draisine** – Schnellreise, jede Ankunft mit kleinem Slapstick-Unfall
 
+## Hauptquest und Auflösung (entschieden)
+
+- **Prof. Erle ist die Schaltzentrale:** Die Hauptquest läuft immer über ihn. Er gibt Golda möglichst konkrete Anweisungen (wohin, was tun, welcher Knopf) und rüstet sie passend aus.
+- **Nach Dungeon 1:** Erle braucht eine Rauchprobe → Einmachglas → Golda fängt im Wald Sporen eines Fliegenpilzes → Erle: „Zucker und Hefe – im Schloss hat jemand etwas GEBRAUT!“ → Auftrag: Ökosystem der Insel weiter untersuchen und den nächsten Stoff (Zucker, Bienen im Wald) besorgen → dafür bekommt Golda den Archimedes-Hebel.
+- **Erles Ermittlung:** Pro Abschnitt kommt ein Hinweis dazu (Rauchprobe, ehemaliger Schlossdiener in der Strafkolonie, Blick aufs Schloss mit dem Fernrohr, Passierschein A83 als Eintritt ins Schloss).
+- **Auflösung:** Mischung aus Goldmacher und vertuschender Behörde. Der Alchemist wollte Gold herstellen (Stein der Weisen), die Behörde (Nashörner) vertuscht alles und lässt Golda zu Unrecht verhaften (Kafka).
+- **Held wider Willen:** Golda hat mit der Katastrophe nichts zu tun – sie macht am Anfang wirklich nur einen Spaziergang am Strand und schlittert in die Geschichte hinein.
+
 ## Finale
 
 Im Alchemistenschloss stehen 8 Sockel mit Symbolen um einen riesigen Kessel. Golda legt die Stoffe hinein, jeder färbt den Trank anders. Der Kessel wird lebendig und ist der Endgegner. Danach schäumt der Trank über (wie der Natron-Vulkan), eine Wolke zieht über die Welt: Monster werden wieder Tiere, die Strafkolonie wird ein Ferienlager. Abspann: Ein Tropfen fällt auf einen Regenwurm – der bekommt einen Irokesen. THE END …?

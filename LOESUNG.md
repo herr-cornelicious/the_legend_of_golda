@@ -57,17 +57,20 @@ Dieses Dokument wächst mit dem Spiel mit. **Stand: Wald und Hafen (vor Dana als
 
 Die Brühe im Norden ist weg. Neu im Dorf: Wer wieder in den Gully steigt, trifft die **Ratten-Republik** (ein Dankeschön mit 6 Talern, danach ist dort Wahlkampf-Absperrung).
 
-### Hebel holen
-1. **Prof. Erle** ansprechen → Salzkristall-Experiment zum Nachmachen und der **ARCHIMEDES-HEBEL**.
+### Rauchprobe und Hebel
+1. **Prof. Erle** ansprechen → Salzkristall-Experiment zum Nachmachen. Erle braucht eine **Probe vom Rauch** und gibt Golda ein **EINMACHGLAS**.
+2. Durch das Dorf West nach oben zur **Lichtung**, dort oben auf dem Waldweg in den **Wald**.
+3. Am **Waldrand** hüpfen Fliegenpilze. Wenn einer landet, entsteht eine **Sporenwolke**. Glas auf **B**, in die Wolke stellen, **B** → Sporen gefangen.
+4. Zurück zu **Prof. Erle**: „Zucker und Hefe – im Schloss hat jemand etwas GEBRAUT!“ Er schickt Golda los, den Wald zu untersuchen und Zucker zu finden, und gibt ihr den **ARCHIMEDES-HEBEL**.
    - Hebel auf **B**, vor einen Felsen oder Baumstamm stellen, **B**: Felsen rutschen eine Kachel weiter, Baumstämme rollen weg.
+   - **Tipp:** Erle sagt jederzeit, was als Nächstes zu tun ist – einfach nochmal ansprechen.
 
 ### Der Wald
-2. Durch das Dorf West nach oben zur **Lichtung**, dort oben auf dem Waldweg in den **Wald**.
-3. **Waldrand:** Von hier geht es nach links, rechts und oben.
-4. Nach rechts zur **Baustelle** (Maulwürfe, „Hier wird seit 30 Jahren gebaut“): Oben liegt ein **Baumstamm** quer → **Hebel** → er rollt weg.
-5. Nach oben auf die **Pfeifen-Lichtung:** Die **DIENSTPFEIFE** aufheben (Igel, Laubhaufen, Rauchhörnchen aufpassen).
-6. Optional: links vom Waldrand die **Felsen-Lichtung** – den Felsen oben mit dem Hebel zur Seite schieben (Abkürzung zur Fuchsbau-Hecke).
-7. Noch gesperrt (dafür braucht man später Dana):
+5. **Waldrand:** Von hier geht es nach links, rechts und oben.
+6. Nach rechts zur **Baustelle** (Maulwürfe, „Hier wird seit 30 Jahren gebaut“): Oben liegt ein **Baumstamm** quer → **Hebel** → er rollt weg.
+7. Nach oben auf die **Pfeifen-Lichtung:** Die **DIENSTPFEIFE** aufheben (Igel, Laubhaufen, Rauchhörnchen aufpassen).
+8. Optional: links vom Waldrand die **Felsen-Lichtung** – den Felsen oben mit dem Hebel zur Seite schieben (Abkürzung zur Fuchsbau-Hecke).
+9. Noch gesperrt (dafür braucht man später Dana):
    - **Fuchsbau** unter der Dornenhecke (links oben)
    - **Sporennebel** oben auf der Wildschwein-Wiese → Nebelwald, Bach, Honigmühle
 
@@ -83,15 +86,15 @@ Die Brühe im Norden ist weg. Neu im Dorf: Wer wieder in den Gully steigt, triff
 | Laubhaufen | sieht harmlos aus, springt auf, wenn man nah herangeht |
 
 ### Der Hafen
-8. Zum **Strand** gehen, Pfeife auf **B**, **B** drücken → „Schichtende! Ab nach Hause!“ Die **Nashorn-Wachen** gehen. Der Weg zum Hafen ist frei.
-9. **Hafen West – Fischer am Ufer:** Sein Boot läuft voll. Pömpel auf **B**, neben das Boot stellen (zum Boot schauen), **B** → SCHLUUURP! → Golda bekommt die **WELTKARTE** (auf B legen und B drücken, um sie anzusehen).
-10. **Bandreas Bazar** (das Haus im Hafen West): Bandrea zeigt aufs Bandana.
+10. Zum **Strand** gehen, Pfeife auf **B**, **B** drücken → „Schichtende! Ab nach Hause!“ Die **Nashorn-Wachen** gehen. Der Weg zum Hafen ist frei.
+11. **Hafen West – Fischer am Ufer:** Sein Boot läuft voll. Pömpel auf **B**, neben das Boot stellen (zum Boot schauen), **B** → SCHLUUURP! → Golda bekommt die **WELTKARTE** (auf B legen und B drücken, um sie anzusehen).
+12. **Bandreas Bazar** (das Haus im Hafen West): Bandrea zeigt aufs Bandana.
     - Ware mit **A** hochheben, zu Bandrea an die Kasse tragen, **A** → bezahlen.
     - **BANDANA** (10 Taler) kaufen – das ist für Dana!
     - Bananen (5 Taler, 2 Herzen), Bandagen (15 Taler, alle Herzen).
     - Bandnudeln, Bandoneon, Banderolen: „Ganz ehrlich, das brauchst du noch nicht.“
     - **Geheim:** Wenn Bandrea sich zum Regal umdreht, kann man mit der Ware hinausrennen. Dann heißt Golda im Hafen ab sofort **BANDIT**.
-11. **Hafen Ost:** Marktstand (zu), Kran, Kanalauslass – hier passiert später noch etwas.
+13. **Hafen Ost:** Marktstand (zu), Kran, Kanalauslass – hier passiert später noch etwas.
 
 ---
 

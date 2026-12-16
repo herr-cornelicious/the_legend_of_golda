@@ -45,6 +45,7 @@ Object.assign(GADGET_INFO, {
   pfeife: { bild: "iconPfeife", name: "PFEIFE" },
   karte: { bild: "iconKarte", name: "KARTE" },
   bandana: { bild: "iconBandana", name: "BANDANA" },
+  glas: { get bild() { return spielstand && spielstand.flags.probe ? "iconGlasVoll" : "iconGlas"; }, name: "GLAS" },
 });
 GEGENSTAND_BILD.pfeife = "iconPfeife";
 
@@ -309,6 +310,7 @@ function benutzeWaldGadget(was, vorne, r) {
     return true;
   }
   if (was === "karte") { oeffneWeltkarte(); return true; }
+  if (was === "glas") { benutzeGlas(); return true; }
   if (was === "bandana") { zeigeText(TEXTE.bandanaFuerDana); return true; }
   return false;
 }
@@ -344,14 +346,16 @@ function bootAuspumpen() {
 // ---------- Ansprechen ----------
 function sprichWald(id) {
   const f = spielstand.flags;
+  // Prof. Erle führt durch die Hauptquest: Rauchprobe -> Hebel -> konkrete nächste Schritte
   if (id === "erle" && f.dungeon1) {
-    if (!hatGadget("hebel")) {
-      zeigeText(TEXTE.erle.hebel, () => {
-        gibGadget("hebel");
-        speichern();
-        zeigeText(TEXTE.funde.hebel);
-      });
-    } else zeigeText(TEXTE.erle.danachHebel);
+    if (!hatGadget("hebel") && !hatGadget("glas")) {
+      zeigeText(TEXTE.erle.glas, () => { gibGadget("glas"); speichern(); zeigeText(TEXTE.funde.glas); });
+    } else if (!hatGadget("hebel") && !f.probe) {
+      zeigeText(TEXTE.erle.wartetAufProbe);
+    } else if (!hatGadget("hebel")) {
+      f.probeAbgegeben = true;
+      zeigeText(TEXTE.erle.probe, () => { gibGadget("hebel"); speichern(); zeigeText(TEXTE.funde.hebel); });
+    } else zeigeText(erleNaechsterSchritt());
     return true;
   }
   if (id === "felsen" || id === "baumstamm") {
@@ -379,6 +383,30 @@ function sprichWald(id) {
     return true;
   }
   return false;
+}
+
+// Was Prof. Erle als Nächstes rät – immer konkret
+function erleNaechsterSchritt() {
+  const f = spielstand.flags;
+  if (!hatGadget("pfeife")) return TEXTE.erle.schritt.stamm;
+  if (!f.wachenWeg) return TEXTE.erle.schritt.pfeife;
+  if (!f.bandana) return TEXTE.erle.schritt.bandana;
+  return TEXTE.erle.schritt.dana;
+}
+
+// Einmachglas: Sporen aus einer Sporenwolke einfangen
+function benutzeGlas() {
+  const f = spielstand.flags;
+  if (f.probe) { zeigeText(TEXTE.glas.voll); return; }
+  const r = RICHTUNG[golda.richtung];
+  const l = lacheBei(golda.x + 8, golda.y + 12) || lacheBei(golda.x + 8 + r.x * 12, golda.y + 12 + r.y * 12);
+  if (l && l.art === "sporen") {
+    f.probe = true;
+    lachen.splice(lachen.indexOf(l), 1);
+    puffAn(golda.x + r.x * 10, golda.y + r.y * 10);
+    speichern();
+    zeigeText(TEXTE.glas.gefangen);
+  } else zeigeText(TEXTE.glas.leer);
 }
 
 function pfeifeGefunden() {
