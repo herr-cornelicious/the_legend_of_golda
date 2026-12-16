@@ -32,6 +32,7 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 ## Dateien
 
 - `KONZEPT.md` – Geschichte, die 8 Dungeons, Gadgets, Stoffe, Missionsdesign-Regeln, Plan für Dungeon 1
+- `film.js` – Intro-Film (Strand → Kamerafahrt nach oben → Explosion im Alchemistenschloss), jede Taste überspringt
 - `LOESUNG.md` – Lösungsweg Schritt für Schritt (wird mit jedem Bauschritt erweitert)
 
 - `index.html` – die Seite mit dem Spielbildschirm

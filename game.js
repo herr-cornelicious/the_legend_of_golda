@@ -1104,7 +1104,7 @@ function introAnsehen() {
   betreteBildschirm(START.gebiet, START.bx, START.by);
   introNurAnsehen = true;
   modus = "spiel";
-  starteIntro();
+  starteFilm(starteIntro);
 }
 
 function spielStarten(nr) {
@@ -1123,7 +1123,7 @@ function spielStarten(nr) {
   tuerGesperrt = true;
   modus = "spiel";
   speichern();
-  if (!spielstand.flags.intro) starteIntro();
+  if (!spielstand.flags.intro) starteFilm(starteIntro);
 }
 
 // Lädt einen Bildschirm: Karte, Gegner; alles Herumliegende verschwindet
@@ -1281,7 +1281,8 @@ function goldaGetroffen(schaden, vonX, vonY) {
 function aktualisieren() {
   bildZaehler++;
 
-  if (modus === "titel") aktualisiereTitel();
+  if (modus === "film") aktualisiereFilm();
+  else if (modus === "titel") aktualisiereTitel();
   else if (modus === "name") aktualisiereNamensEingabe();
   else if (modus === "vorbei") {
     // Weiter vom letzten Speicherpunkt, mit vollen Herzen
@@ -2140,6 +2141,7 @@ function zeichneSpielVorbei() {
 
 function zeichnen() {
   if (modus === "titel") { zeichneTitel(); return; }
+  if (modus === "film") { zeichneFilm(); return; }
   if (modus === "name") { zeichneNamensEingabe(); return; }
   if (modus === "scroll") { zeichneScroll(); return; }
   if (modus === "rutsche") { zeichneRutsche(); return; }
