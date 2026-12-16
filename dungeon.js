@@ -1075,3 +1075,44 @@ function zeichneRutsche() {
   if (Math.floor(t / 10) % 2 === 0) zeichneTextMitte("WUUUSCH!", 112, 0);
   zeichneLeiste();
 }
+
+// ---------- Game Over: wo geht es weiter? ----------
+// Im Dungeon am Anfang, beim Zwischenboss im Raum davor, beim Endboss im Vorraum (siehe pruefeBosstor)
+function setzeNeustart() {
+  if (bossKampf) return;   // Endboss: Speicherpunkt wurde schon beim Hineingehen gesetzt
+  const b = aktuellerBildschirm();
+  if (b.neustartDavor && !spielstand.flags[b.neustartDavor.ausser]) {
+    spielstand.ort = { ...b.neustartDavor.ort };
+    return;
+  }
+  const g = GEBIETE[ort.gebiet];
+  if (g && g.neustart) spielstand.ort = { ...g.neustart };
+}
+
+// ---------- Die Ratten-Republik: Dank nach dem Sieg über den Rattenkönig ----------
+function pruefeRepublik() {
+  if (!spielstand.flags.rattenkoenig || spielstand.flags.republik) return;
+  if (ort.gebiet !== "kanal" || ort.bx !== 0 || ort.by !== 3) return;
+  spielstand.flags.republik = true;
+  gegner = [];
+  golda.richtung = "rechts";
+  const ratte = { id: "republik", art: "ratte", bild: "ratte_links", x: 144, y: 52 };
+  figuren.push(ratte);
+  starteSzene([
+    { art: "warte", zeit: 20 },
+    { art: "laufe", wer: "republik", x: golda.x + 26, y: 52, tempo: 1.5 },
+    { art: "tu", was: () => { ratte.bild = "ratte_links"; } },
+    { art: "text", texte: TEXTE.republik.danke },
+    { art: "tu", was: () => {
+      // Taler regnen rund um Golda herunter
+      for (let i = 0; i < 6; i++) {
+        const x = golda.x + 14 + (i % 3) * 16, y = (i < 3 ? 52 : 68);
+        sachen.push({ art: "taler", x, y, zeit: 1200 });
+        puffAn(x - 4, y - 4);
+      }
+    } },
+    { art: "warte", zeit: 40 },
+    { art: "text", texte: TEXTE.republik.tschuess },
+    { art: "laufe", wer: "republik", x: 170, y: 52, tempo: 2, weg: true },
+  ]);
+}

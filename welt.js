@@ -222,6 +222,7 @@ const GEBIETE = {
   // Zeile 3: R1 Rohr (Leiter) R2 Rohr           –               –
   kanal: {
     art: "dungeon",
+    neustart: { gebiet: "kanal", bx: 0, by: 3, x: 32, y: 50, richtung: "rechts" },   // Game Over: Anfang des Dungeons
     raster: [
       [
         // K4 Schleimgang – oben in der Wand: das Abflussrohr der Pizzeria (Olivenöl!)
@@ -266,6 +267,8 @@ const GEBIETE = {
             "xxxxxddxxx",
           ],
           gegner: [[4, 2, "alligator"]],
+          // Game Over beim Zwischenboss: im Raum davor (K6) aufwachen
+          neustartDavor: { ausser: "alligator", ort: { gebiet: "kanal", bx: 2, by: 1, x: 80, y: 34, richtung: "oben" } },
           aenderungen: [{ wenn: "alligator", setze: [[9, 3, "d"], [9, 4, "d"]] }],
         },
         // K9 Rissige Wand – dahinter die Treppe zur Salzhöhle
@@ -394,6 +397,7 @@ const GEBIETE = {
   // Von rechts nach links: S1 Grotte -> S2 Steine -> S3 Kombi -> S4 Vorraum -> S5 Rattenkönig
   hoehle: {
     art: "dungeon",
+    neustart: { gebiet: "kanal", bx: 0, by: 3, x: 32, y: 50, richtung: "rechts" },   // Salzhöhle gehört zu Dungeon 1
     raster: [[
       // S5 Rattenkönig (Thron oben in der Mitte). Nach dem Sieg: Treppe hinaus in den Wald
       {

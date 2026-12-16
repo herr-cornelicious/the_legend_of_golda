@@ -1268,7 +1268,7 @@ function goldaGetroffen(schaden, vonX, vonY) {
   const dx = golda.x - vonX, dy = golda.y - vonY;
   const len = Math.hypot(dx, dy) || 1;
   golda.stoss = { x: (dx / len) * 2, y: (dy / len) * 2, zeit: 10 };
-  if (golda.herzen === 0) { modus = "vorbei"; speichern(); }
+  if (golda.herzen === 0) { modus = "vorbei"; setzeNeustart(); speichern(); }
 }
 
 // =====================================================
@@ -1515,6 +1515,10 @@ function zeichneFiguren() {
         bild = Math.floor(bildZaehler / 6) % 2 === 0 ? "dana_lauf1" : "dana_lauf2";
         spiegeln = f.richtung === "links";
       }
+    } else if (f.laeuft && f.art) {
+      // andere Figuren (z. B. die Republik-Ratte) laufen mit ihren Gegnerbildern
+      bild = f.art + "_" + f.richtung;
+      y -= Math.floor(bildZaehler / 5) % 2;
     }
     zeichneFigur(FERTIG[bild], f.x, y, spiegeln);
   }
@@ -1617,6 +1621,7 @@ function aktualisiereSpiel() {
   aktualisiereSachen();
   aktualisiereGegenstaende();
   pruefeBosstor();
+  pruefeRepublik();
   aktualisiereLachen();
   aktualisiereGeschosse();
 

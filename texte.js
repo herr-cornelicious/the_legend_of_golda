@@ -182,6 +182,17 @@ const TEXTE = {
   gully: [
     "Der Gullydeckel klemmt. Darunter blubbert und gluckert es.",
   ],
+  republik: {
+    danke: [
+      "RATTE: Halt, halt! Nicht hauen!",
+      "RATTE: Danke, dass du uns von der Tyrannei des Rattenkönigs befreit hast!",
+      "RATTE: Wir bauen jetzt unsere neue Republik auf!",
+      "RATTE: Hier, ein kleines Dankeschön aus der Staatskasse!",
+    ],
+    tschuess: [
+      "RATTE: Es lebe die Republik! Ich muss los - wir wählen gleich einen Bürgermeister!",
+    ],
+  },
   bruehe: [
     "Igitt! Hier ist die Kanalisation übergelaufen. Da kommt keiner durch.",
   ],
