@@ -278,6 +278,7 @@ function aktualisiereGegenstaende() {
       zeigeText(TEXTE.funde.oel);
     }
     if (g.art === "salz") salzGefunden();
+    if (g.art === "pfeife") pfeifeGefunden();
   }
   gegenstaende = gegenstaende.filter((g) => !g.weg);
 }
@@ -302,6 +303,7 @@ function benutzeB() {
   if (!was || !hatGadget(was)) return;
   const r = RICHTUNG[golda.richtung];
   const vorne = vorneKachel();
+  if (benutzeWaldGadget(was, vorne, r)) return;
 
   if (was === "bomben") {
     if (golda.bomben > 0 && bomben.length === 0) {
@@ -349,6 +351,7 @@ function benutzeB() {
 //  ANSPRECHEN: Dinge im Dungeon und neue Gespräche
 // =====================================================
 function sprichDungeon(id) {
+  if (sprichWald(id)) return true;
   const f = spielstand.flags;
   if (id === "erle") {
     if (!f.erle) {
@@ -582,12 +585,14 @@ function erzeugeGegner([s, z, typ = "matschling"]) {
   };
   // Nach dem Sturz des Rattenkönigs sind die Ratten friedliche Bürger der Republik
   if ((typ === "ratte" || typ === "salzratte") && spielstand.flags.rattenkoenig) g.friedlich = true;
+  if (WALD_GEGNER.includes(typ)) waldGegnerStart(g);
   if (typ === "alligator") g.box = { ox: 1, oy: -8, w: 14, h: 24 };
   if (typ === "rattenkoenig") { g.box = { ox: -8, oy: -14, w: 32, h: 30 }; g.zustand = "thron"; g.uhr = 80; g.bruell = 400; g.leben = 3; }
   return g;
 }
 
 function gegnerVerwundbar(g) {
+  if (WALD_GEGNER.includes(g.typ)) return waldVerwundbar(g);
   if (g.typ === "alligator") return g.zustand === "umgekippt";
   if (g.typ === "rattenkoenig") return g.zustand === "benommen" || g.zustand === "laeuft" || g.zustand === "zurueck";
   if (g.typ === "kakerlake") return g.zustand !== "fliegen";
@@ -599,6 +604,7 @@ function gegnerGetroffen(g, schaden, richtX, richtY) {
   if (g.friedlich) { g.schutz = 20; g.stoss = { x: richtX, y: richtY, zeit: 6 }; return; }   // nur ein kleiner Schubs
   if (!gegnerVerwundbar(g)) {
     g.schutz = 15;
+    waldNichtVerwundbar(g, richtX, richtY);
     if (g.typ === "alligator" && schaden >= 2) { g.zustand = "umgekippt"; g.uhr = 200; }
     return;
   }
@@ -689,6 +695,8 @@ function aktualisiereGegner() {
       // hinterlässt eine Schleimspur
       const s = Math.floor(ex / KACHEL), z = Math.floor((g.y + 12) / KACHEL);
       if (!lachen.some((l) => l.s === s && l.z === z)) lachen.push({ art: "schleim", s, z, zeit: 600 });
+    } else if (WALD_GEGNER.includes(g.typ)) {
+      bewegeWaldGegner(g, gx, gy, ex, ey);
     } else if (g.typ === "alligator") {
       bewegeAlligator(g, gx, gy, ex, ey);
     } else if (g.typ === "rattenkoenig") {
@@ -697,7 +705,7 @@ function aktualisiereGegner() {
 
     // Berührt Golda?
     const schaden = GEGNER_ARTEN[g.typ].schaden;
-    const harmlos = ["dreht", "umgekippt", "aufstehen", "benommen", "besiegt", "thron"].includes(g.zustand);
+    const harmlos = ["dreht", "umgekippt", "aufstehen", "benommen", "besiegt", "thron"].includes(g.zustand) || WALD_HARMLOS.includes(g.zustand);
     if (schaden > 0 && !harmlos && ueberlappen(koerper(g), koerper(golda))) goldaGetroffen(schaden, g.x, g.y);
   }
 
@@ -944,7 +952,7 @@ function aktualisiereGeschosse() {
 function zeichneLachen() {
   for (const l of lachen) {
     if (l.zeit < 90 && Math.floor(l.zeit / 4) % 2 === 0) continue;
-    ctx.drawImage(FERTIG[l.art === "oel" ? "oelLache" : "schleim"], l.s * KACHEL, l.z * KACHEL);
+    ctx.drawImage(FERTIG[l.art === "oel" ? "oelLache" : l.art === "sporen" ? "sporen" : "schleim"], l.s * KACHEL, l.z * KACHEL);
   }
 }
 
@@ -953,14 +961,14 @@ function zeichneGegenstaende() {
     const hopp = Math.floor(bildZaehler / 15) % 2;   // leicht wippen, damit man's sieht
     ctx.drawImage(FERTIG[GEGENSTAND_BILD[g.art]], Math.round(g.x), Math.round(g.y) - hopp);
   }
-  for (const p of geschosse) ctx.drawImage(FERTIG.klopapier, Math.round(p.x), Math.round(p.y));
+  for (const p of geschosse) ctx.drawImage(FERTIG[p.art || "klopapier"], Math.round(p.x), Math.round(p.y));
 }
 
 function zeichneGegner() {
   for (const g of gegner) {
     if (g.schutz > 0 && Math.floor(g.schutz / 2) % 2 === 0) continue;
     const lauf = Math.floor(bildZaehler / 10) % 2;
-    let bild, spiegeln = false, kopfueber = false;
+    let bild, spiegeln = false, kopfueber = false, wdy = 0;
 
     if (g.typ === "matschling") {
       bild = g.hupf > 0 || Math.floor(bildZaehler / 20) % 2 === 0 ? "matsch2" : "matsch1";
@@ -983,6 +991,9 @@ function zeichneGegner() {
         else if (g.richtung === "rechts" || g.richtung === "links") { bild = lauf ? "rk_lauf1" : "rk_lauf2"; spiegeln = g.richtung === "links"; }
         else bild = g.richtung === "oben" ? "rk_hinten" : "rk_vorne";
       }
+    } else if (WALD_GEGNER.includes(g.typ)) {
+      const w = waldGegnerBild(g, lauf);
+      bild = w.bild; spiegeln = w.spiegeln; wdy = w.dy;
     } else {
       // Ratte, Salzratte, Kakerlake, Silberfisch
       let pose = g.richtung;
@@ -994,7 +1005,7 @@ function zeichneGegner() {
       bild = g.typ + "_" + pose;
     }
     const b = FERTIG[bild];
-    let x = Math.round(g.x), y = Math.round(g.y);
+    let x = Math.round(g.x), y = Math.round(g.y) + wdy;
     if (g.typ === "rattenkoenig" && g.zustand === "laeuft" && (g.richtung === "oben" || g.richtung === "unten")) y -= lauf;
     if (kopfueber) {
       ctx.save();

@@ -53,7 +53,7 @@ const GEBIETE = {
         // (1,0) Lichtung – erst erreichbar, wenn die Kanalisation nicht mehr überläuft
         {
           karte: [
-            "TTTTTTTTTT",
+            "TTTT^TTTTT",
             "T.WW.B..CT",
             "T.WW...B.T",
             "pppppppp.T",
@@ -63,6 +63,7 @@ const GEBIETE = {
             "TTTTTpTTTT",
           ],
           gegner: [[6, 1], [2, 5], [7, 6]],
+          tueren: { "4,0": { gebiet: "wald", bx: 1, by: 2, x: 64, y: 82 } },
         },
         null,
       ],
@@ -125,20 +126,154 @@ const GEBIETE = {
             "MMMMMMMMMM",
           ],
           gegner: [[6, 4], [2, 3]],
+          aenderungen: [{ wenn: "wachenWeg", setze: [[9, 2, "S"], [9, 3, "S"]] }],
         },
-        // (2,2) Hafen – noch gesperrt (Wachen)
+        // (2,2) Hafen – Fischer mit vollgelaufenem Boot, Marktstand mit Bandanas
         {
           karte: [
             "KKKKKKKKKK",
-            "KhhhhK...K",
-            "KHHHHK.t.K",
+            "KhhhhKSßSK",
+            "KHHHHKSSSK",
             "SSSSSSSSSK",
             "SSSSSSSSSK",
             "SSSSbbbbbK",
-            "MMMMbbMMMM",
+            "MMMMbbÖÖMM",
             "MMMMbbMMMM",
           ],
           gegner: [],
+          figuren: [
+            { id: "fischer", s: 8, z: 5, bild: "fischer_schimpft", nichtWenn: "bootLeer" },
+            { id: "fischer", s: 8, z: 5, bild: "fischer_freut", wenn: "bootLeer" },
+          ],
+          deko: [
+            { bild: "boot_voll", x: 96, y: 97, nichtWenn: "bootLeer" },
+            { bild: "boot_leer", x: 96, y: 97, wenn: "bootLeer" },
+          ],
+        },
+      ],
+    ],
+  },
+
+  // ---------------- DER WALD (nördlich der Lichtung) ----------------
+  //        Spalte 0           Spalte 1             Spalte 2
+  // Zeile 0: –                Honigmühle (Nebel)   –
+  // Zeile 1: Fuchsbau-Hecke   Wildschwein-Wiese    Pfeifen-Lichtung
+  // Zeile 2: Felsen-Lichtung  Waldrand (Eingang)   Baustelle
+  //  Neue Zeichen: F Felsen (Hebel)  J Baumstamm (Hebel)  X Dornen  E Fuchsbau
+  //                q hohes Gras  i Pilze  I großer Pilz  # Sporennebel  * Glitzerstelle
+  //                § Baustellenschild  @ Mühle  µ Mühlentür  ^ Waldweg
+  wald: {
+    raster: [
+      [
+        null,
+        // (1,0) Honigmühle – nur durch den Nebel erreichbar (mit Dana)
+        {
+          karte: [
+            "TTTTTTTTTT",
+            "TT.@@@@.TT",
+            "T..@@@@..T",
+            "T..@@µ@..T",
+            "T.f.pp...T",
+            "T...pp.f.T",
+            "Ti..pp..iT",
+            "TTTTppTTTT",
+          ],
+          gegner: [],
+          deko: [{ bild: "muehle", x: 53, y: 24 }],
+        },
+        null,
+      ],
+      [
+        // (0,1) Fuchsbau-Hecke – dahinter glitzert etwas
+        {
+          karte: [
+            "TTTTTTTTTT",
+            "T*.f..*..T",
+            "T.I....i.T",
+            "XXXXEXXXXX",
+            "T.....q..p",
+            "T.q.R....p",
+            "T...i..f.T",
+            "TTTTT.TTTT",
+          ],
+          gegner: [[2, 5, "hoernchen"], [7, 4, "hoernchen"]],
+        },
+        // (1,1) Wildschwein-Wiese – oben Sporennebel
+        {
+          karte: [
+            "TTTT##TTTT",
+            "TK..##..KT",
+            "T........T",
+            "T.q....q.T",
+            "p........T",
+            "p..R..R..T",
+            "T.f....f.T",
+            "TTTTppTTTT",
+          ],
+          gegner: [[5, 3, "wildschwein"], [7, 5, "laubhaufen"]],
+        },
+        // (2,1) Pfeifen-Lichtung – nur über die Baustelle erreichbar
+        {
+          karte: [
+            "TTTTTTTTTT",
+            "T..q...K.T",
+            "T.f..*...T",
+            "T..i...f.T",
+            "T....q...T",
+            "T.R...i..T",
+            "Tq.......T",
+            "TTTTTTpTTT",
+          ],
+          gegner: [[3, 4, "igel"], [6, 5, "laubhaufen"], [2, 1, "hoernchen"]],
+          gegenstaende: [{ art: "pfeife", s: 7, z: 2, flag: "pfeife" }],
+        },
+      ],
+      [
+        // (0,2) Felsen-Lichtung – ein Felsen versperrt den Weg nach oben
+        {
+          karte: [
+            "TTTTT.TTTT",
+            "TTT..F..TT",
+            "T...ff...T",
+            "T.R....q.p",
+            "T..i...q.p",
+            "Tq...*...T",
+            "T.f...R..T",
+            "TTTTTTTTTT",
+          ],
+          gegner: [[3, 5, "pilz"], [7, 2, "pilz"]],
+        },
+        // (1,2) Waldrand – hier kommt man von der Lichtung herein
+        {
+          karte: [
+            "TTTTppTTTT",
+            "T...pp..qT",
+            "Tq..pp...T",
+            "pppppppppp",
+            "T.f.pp.i.T",
+            "T.i.pp..fT",
+            "Tq..pp...T",
+            "TTTT^^TTTT",
+          ],
+          gegner: [[2, 1, "pilz"], [7, 5, "pilz"]],
+          tueren: {
+            "4,7": { gebiet: "insel", bx: 1, by: 0, x: 64, y: 18 },
+            "5,7": { gebiet: "insel", bx: 1, by: 0, x: 64, y: 18 },
+          },
+        },
+        // (2,2) Baustelle – ein Baumstamm liegt quer über dem Weg nach oben
+        {
+          karte: [
+            "TTTTTTpTTT",
+            "TTT...J..T",
+            "T..q..p..T",
+            "pppppppq.T",
+            "T.*......T",
+            "T..§.....T",
+            "T.....f..T",
+            "TTTTTTTTTT",
+          ],
+          gegner: [[3, 4, "maulwurf"], [7, 5, "maulwurf"]],
         },
       ],
     ],

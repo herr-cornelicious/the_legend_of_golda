@@ -966,6 +966,7 @@ function baueKarte(gebiet, bx, by) {
       k[Number(t[4])][Number(t[3])] = bodenNachSprengen(gebiet);
     }
   }
+  wendeVerschobenAn(k, gebiet, bx, by);
   wendeAenderungenAn(k, gebiet, bx, by);
   return k;
 }
@@ -1136,9 +1137,11 @@ function betreteBildschirm(gebiet, bx, by) {
   puffs = [];
   sachen = [];   // Herzen, Taler, Bomben zum Aufsammeln
   figuren = (bildschirm(gebiet, bx, by).figuren || [])
-    .filter((f) => !f.wenn || spielstand.flags[f.wenn])
+    .filter((f) => (!f.wenn || spielstand.flags[f.wenn]) && (!f.nichtWenn || !spielstand.flags[f.nichtWenn]))
     .map((f) => ({ ...f, x: f.s * KACHEL, y: f.z * KACHEL }));
   ladeGegenstaende();
+  merkeBesuch();
+  rollen = [];
   bosstorZu = false;
   bossKampf = false;
 }
@@ -1290,6 +1293,7 @@ function aktualisieren() {
   else if (modus === "rutsche") aktualisiereRutsche();
   else if (modus === "text") aktualisiereText();
   else if (modus === "menue") aktualisiereMenue();
+  else if (modus === "karte") aktualisiereWeltkarte();
   else if (modus === "szene") aktualisiereSzene();
   else aktualisiereSpiel();
 
@@ -1622,6 +1626,7 @@ function aktualisiereSpiel() {
   aktualisiereGegenstaende();
   pruefeBosstor();
   pruefeRepublik();
+  aktualisiereWald();
   aktualisiereLachen();
   aktualisiereGeschosse();
 
@@ -1666,6 +1671,8 @@ function aktualisiereGolda() {
     golda.laeuft = false;
     return;
   }
+  // Golda stemmt gerade den Hebel
+  if (golda.hebel > 0) { golda.laeuft = false; return; }
 
   let dx = 0, dy = 0;
   if (gedrueckt.links) dx -= TEMPO;
@@ -1680,6 +1687,7 @@ function aktualisiereGolda() {
     else golda.richtung = "rechts";
   }
 
+  if (goldaGebremst()) { dx = 0; dy = 0; }   // Sporenwolke macht langsam
   const vorher = { x: golda.x, y: golda.y };
   bewegeGolda(dx, dy);
   if (golda.x === vorher.x && golda.y === vorher.y) pruefeSchieben(dx, dy);
@@ -1924,7 +1932,7 @@ function zeichneKarte(k = karte, ox = 0, oy = 0) {
       const kachel = KACHELN[k[z][s]];
       const x = s * KACHEL + ox, y = z * KACHEL + oy;
       if (x <= -KACHEL || x >= BREITE || y <= -KACHEL || y >= ZEILEN * KACHEL) continue;
-      if (kachel.untergrund) ctx.drawImage(FERTIG[untergrundFuer(kachel, k, s, z)], x, y);
+      if (kachel.untergrund) ctx.drawImage(FERTIG[bodenSkin(untergrundFuer(kachel, k, s, z))], x, y);
       const name = bildFuerKachel(kachel, k, s, z, wasserBild);
       const b = FERTIG[name];
       // große Bilder (z. B. Wachen) ragen nach oben aus der Kachel
@@ -2135,6 +2143,7 @@ function zeichnen() {
   ctx.save();
   if (beben > 0) ctx.translate(Math.round(Math.random() * 4 - 2), Math.round(Math.random() * 4 - 2));
   zeichneKarte();
+  zeichneDeko();
   zeichneLachen();
   zeichneSachen();
   zeichneGegenstaende();
@@ -2142,11 +2151,13 @@ function zeichnen() {
   zeichneFiguren();
   zeichneGegner();
   zeichneGolda();
+  zeichneWald();
   zeichneSchwert();
   zeichneEffekte();
   ctx.restore();
   zeichneLeiste();
   if (modus === "menue") zeichneMenue();
+  if (modus === "karte") zeichneWeltkarte();
   if (dialog) zeichneTextfeld();
   if (modus === "vorbei") zeichneSpielVorbei();
   if (modus === "tuer") {

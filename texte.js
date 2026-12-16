@@ -57,6 +57,9 @@ const TEXTE = {
 
   // ---------- Gefundene Sachen ----------
   funde: {
+    hebel: ["Du hast den HEBEL bekommen!", "Stell dich vor einen Felsen oder Baumstamm und drücke B."],
+    pfeife: ["Du hast eine DIENSTPFEIFE gefunden!", "Da ist das Wappen der Behörde drauf. Die hat bestimmt ein Nashorn verloren."],
+    karte: ["Du hast die WELTKARTE bekommen!", "Stell sie im Menü auf B und drück B, um sie anzusehen."],
     poempel: [
       "Du hast den PÖMPEL (Saug-o-Mat 3000) bekommen!",
       "Drücke START (oder Enter) für das Inventar und lege ihn auf B.",
@@ -159,6 +162,17 @@ const TEXTE = {
     danach: [
       "PROF. ERLE: Die Salzratten sind hinter der Kanalisation. Mit Bomben kommst du durch rissige Wände!",
     ],
+    hebel: [
+      "PROF. ERLE: Salz! Wunderbar! Der erste Stoff für den Gegentrank.",
+      "PROF. ERLE: Probier das mal zu Hause: Salz in warmem Wasser auflösen, einen Faden hineinhängen und ein paar Tage warten.",
+      "PROF. ERLE: Dann wachsen am Faden kleine Salzkristalle!",
+      "PROF. ERLE: Und jetzt ab in den Wald im Norden. Da liegen dicke Felsen und Baumstämme herum.",
+      "PROF. ERLE: Dafür habe ich das hier: meinen Archimedes-Hebel!",
+      "PROF. ERLE: Gib mir einen festen Punkt, und ich hebe die Welt aus den Angeln! ... Oder wenigstens einen Felsen.",
+    ],
+    danachHebel: [
+      "PROF. ERLE: Im Wald im Norden hilft dir der Hebel weiter. Viel Glück!",
+    ],
     nachDungeon: [
       "PROF. ERLE: Salz! Wunderbar! Der erste Stoff für den Gegentrank.",
       "PROF. ERLE: Und die Brühe im Dorf ist auch weg. Jetzt kommst du nach Norden!",
@@ -182,6 +196,53 @@ const TEXTE = {
   gully: [
     "Der Gullydeckel klemmt. Darunter blubbert und gluckert es.",
   ],
+  // ---------- Wald und Hafen ----------
+  felsen: ["Ein dicker Felsen. Viel zu schwer zum Schieben."],
+  baumstamm: ["Ein umgestürzter Baumstamm versperrt den Weg."],
+  felsenTipp: ["GOLDA: Prof. Erle hat bestimmt eine Idee."],
+  hebelTipp: ["GOLDA: Dafür habe ich doch den Hebel! Stell ihn auf B und drück B."],
+  dornen: ["Autsch! Lauter Dornen."],
+  fuchsbau: [
+    "Ein Fuchsbau unter der Dornenhecke. Dahinter glitzert etwas.",
+    "GOLDA: Viel zu klein für mich. Aber Dana würde da durchpassen!",
+  ],
+  nebel: [
+    "Dichter Sporennebel. Man sieht die Pfote vor Augen nicht.",
+    "GOLDA: Hier verlaufe ich mich. Dana könnte den Weg erschnüffeln!",
+  ],
+  baustelle: [
+    "BAUSTELLE",
+    "Hier wird seit 30 Jahren gebaut. Bitte haben Sie Geduld.",
+  ],
+  muehle: [
+    "Die Honigmühle. Drinnen summt und brummt es.",
+    "FORTSETZUNG FOLGT!",
+  ],
+  wacheTipp: ["GOLDA: Hm ... Wachen hören doch immer auf Pfeifsignale."],
+  pfeife: {
+    wachen: [
+      "TRRRRRILLL!",
+      "WACHE: Was? Der Pfiff! Ist schon Feierabend?",
+      "WACHE: Schichtende! Ab nach Hause!",
+    ],
+    danach: ["GOLDA: Der Weg zum Hafen ist frei!"],
+  },
+  fischer: {
+    voll: ["FISCHER: Mein Boot läuft voll Wasser! Mit dem Eimer schaffe ich das nie!"],
+    tipp: ["GOLDA: Mein Pömpel saugt doch alles weg! Ich stell mich ans Boot und drück B."],
+    geschafft: [
+      "SCHLUUUUURP!",
+      "FISCHER: Mein Boot! Trocken wie ein Keks!",
+      "FISCHER: Hier, nimm meine Weltkarte. Ich kenne die Insel sowieso auswendig.",
+    ],
+    danach: ["FISCHER: Am Stand da oben gibt es schöne Halstücher. Die stehen auch Hunden!"],
+  },
+  stand: {
+    angebot: ["BANDANAS! Nur 20 Taler das Stück.", "Du hast noch nicht genug Taler."],
+    gekauft: ["Du hast ein BANDANA gekauft!", "Das ist für Dana."],
+    danach: ["Das Bandana steht Dana bestimmt super!"],
+  },
+  bandanaFuerDana: ["Das Bandana ist für Dana."],
   republik: {
     danke: [
       "RATTE: Halt, halt! Nicht hauen!",
