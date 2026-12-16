@@ -968,6 +968,7 @@ function baueKarte(gebiet, bx, by) {
   }
   wendeVerschobenAn(k, gebiet, bx, by);
   wendeAenderungenAn(k, gebiet, bx, by);
+  k.hintergrund = bildschirm(gebiet, bx, by).hintergrund;   // gemaltes Szenenbild statt Kacheln
   return k;
 }
 
@@ -1801,6 +1802,7 @@ function pruefeTuer() {
   if (tuerGesperrt) return;
   const ziel = (aktuellerBildschirm().tueren || {})[s + "," + z];
   if (!ziel) return;
+  if (ladenTuerSperre()) return;   // mit unbezahlter Ware aus Bandreas Bazar?
   golda.schlag = 0;
   if (ziel.rutsche) { starteRutsche(ziel); return; }
   tuerWechsel = { ziel, t: 0 };
@@ -1926,6 +1928,7 @@ function untergrundFuer(kachel, k, s, z) {
 }
 
 function zeichneKarte(k = karte, ox = 0, oy = 0) {
+  if (k.hintergrund) { zeichneHintergrund(k, ox, oy); return; }
   const wasserBild = Math.floor(bildZaehler / 40) % 2 === 0 ? "wasser1" : "wasser2";
   for (let z = 0; z < ZEILEN; z++) {
     for (let s = 0; s < SPALTEN; s++) {

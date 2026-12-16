@@ -17,7 +17,8 @@ Ein kleines Abenteuer-Spiel im Stil der alten Game-Boy-Spiele – läuft direkt 
 - **Dungeon 1 (erste Version):** Pömpel von Goldie holen, Gully öffnen, Kanalisation (Rohre, Schleuse, Öl, Schlüssel, Tür, Kanal-Alligator), Salzhöhle (Salzblöcke schieben, Rattenkönig), Salzkristall als 1. Stoff. Inventar mit START/Enter/M.
 - **Nach Dungeon 1:** Ratten-Republik (friedliche Ratten, Wahlkampf-Absperrung). Erle gibt den Archimedes-Hebel (Felsen schieben, Baumstämme wegrollen).
 - **Wald (erste Version):** 7 Bildschirme nördlich der Lichtung: Rauchhörnchen, Wildschwein, Fliegenpilz (Sporen bremsen), Igel, Baustellen-Maulwurf, Laubhaufen; Dienstpfeife; Fuchsbau und Sporennebel (später mit Dana); Honigmühle (Fortsetzung folgt).
-- **Hafen:** Pfeife schickt die Nashorn-Wachen in den Feierabend, Fischer-Quest (Pömpel) mit Weltkarte, Marktstand mit Bandana (20 Taler).
+- **Hafen (gemaltes Bild, 2 Bildschirme):** Pfeife schickt die Nashorn-Wachen in den Feierabend, Fischer am Ufer (Pömpel-Quest, Weltkarte), Bandreas Bazar: Waren hochheben und an der Kasse bezahlen (Bananen 5, Bandana 10, Bandagen 15 Taler); wer klaut, heißt im Hafen BANDIT.
+- **Szenenbilder im Wald:** Bach mit kaputter Brücke und Nebelwald (hinter Fuchsbau/Nebel, für Dana), Spinnen seilen sich ab. Honigmühle jetzt rechts vom Nebelwald.
 
 ## Steuerung
 

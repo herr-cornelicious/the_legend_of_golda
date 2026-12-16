@@ -405,14 +405,18 @@ function aktualisiereWeltkarte() {
 
 function zeichneWeltkarte() {
   const Z = 2, BW = SPALTEN * Z, BH = ZEILEN * Z;           // 20 x 16 Pixel pro Bildschirm
-  const ox = Math.round((BREITE - 3 * BW) / 2), oy = 12;
-  ctx.fillStyle = FARBEN[3]; ctx.fillRect(ox - 6, oy - 10, 3 * BW + 12, 6 * BH + 16);
-  ctx.fillStyle = FARBEN[0]; ctx.fillRect(ox - 4, oy - 8, 3 * BW + 8, 6 * BH + 12);
-  zeichneText("KARTE", ox + 3 * BW / 2 - 12, oy - 7, 3);
+  const ox = Math.round((BREITE - 4 * BW) / 2), oy = 12;
+  ctx.fillStyle = FARBEN[3]; ctx.fillRect(ox - 6, oy - 10, 4 * BW + 12, 6 * BH + 16);
+  ctx.fillStyle = FARBEN[0]; ctx.fillRect(ox - 4, oy - 8, 4 * BW + 8, 6 * BH + 12);
+  zeichneText("KARTE", ox + 4 * BW / 2 - 12, oy - 7, 3);
   // In Häusern und Dungeons zeigt die Karte, wo der Eingang liegt
   let hier = ort;
-  if (!KARTEN_TEILE.some((t) => t.gebiet === ort.gebiet)) hier = { gebiet: "insel", bx: 1, by: 1 };
-  const farbe = { ".": 1, f: 1, p: 0, S: 0, b: 0, "^": 0, q: 1, "*": 1, W: 2, M: 2, "Ö": 2, "#": 0 };
+  const EINGANG = { labor: [2, 1], bazar: [2, 2] };
+  if (!KARTEN_TEILE.some((t) => t.gebiet === ort.gebiet)) {
+    const e = EINGANG[ort.gebiet] || [1, 1];
+    hier = { gebiet: "insel", bx: e[0], by: e[1] };
+  }
+  const farbe = { "_": 1, "(": 0, ".": 1, f: 1, p: 0, S: 0, b: 0, "^": 0, q: 1, "*": 1, W: 2, M: 2, "Ö": 2, "#": 0 };
   for (const t of KARTEN_TEILE) {
     const g = GEBIETE[t.gebiet];
     g.raster.forEach((zeile, by) => zeile.forEach((b, bx) => {

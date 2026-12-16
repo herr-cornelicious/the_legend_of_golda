@@ -128,27 +128,41 @@ const GEBIETE = {
           gegner: [[6, 4], [2, 3]],
           aenderungen: [{ wenn: "wachenWeg", setze: [[9, 2, "S"], [9, 3, "S"]] }],
         },
-        // (2,2) Hafen – Fischer mit vollgelaufenem Boot, Marktstand mit Bandanas
+        // (2,2) Hafen West – gemaltes Bild: Bandreas Bazar, Fischer am Ufer mit Boot
         {
+          hintergrund: "bg_hafen:0",
           karte: [
-            "KKKKKKKKKK",
-            "KhhhhKSßSK",
-            "KHHHHKSSSK",
-            "SSSSSSSSSK",
-            "SSSSSSSSSK",
-            "SSSSbbbbbK",
-            "MMMMbbÖÖMM",
-            "MMMMbbMMMM",
+            "==========",
+            "===(======",
+            "_=___=___=",
+            "_=__=_=___",
+            "____======",
+            "_=__Ö=====",
+            "=_=_ÖÖ====",
+            "=_==ÖÖ====",
           ],
           gegner: [],
+          tueren: { "3,1": { gebiet: "bazar", bx: 0, by: 0, x: 72, y: 94 } },
           figuren: [
-            { id: "fischer", s: 8, z: 5, bild: "fischer_schimpft", nichtWenn: "bootLeer" },
-            { id: "fischer", s: 8, z: 5, bild: "fischer_freut", wenn: "bootLeer" },
+            { id: "fischer", s: 3, z: 6, bild: "fischer_schimpft", nichtWenn: "bootLeer" },
+            { id: "fischer", s: 3, z: 6, bild: "fischer_freut", wenn: "bootLeer" },
           ],
-          deko: [
-            { bild: "boot_voll", x: 96, y: 97, nichtWenn: "bootLeer" },
-            { bild: "boot_leer", x: 96, y: 97, wenn: "bootLeer" },
+          deko: [{ bild: "wasserimboot", x: 60, y: 114, nichtWenn: "bootLeer" }],
+        },
+        // (3,2) Hafen Ost – Marktstand, Kran, Kanalauslass
+        {
+          hintergrund: "bg_hafen:160",
+          karte: [
+            "==========",
+            "==========",
+            "¤¤¤¤======",
+            "____======",
+            "=_____=__=",
+            "=__=======",
+            "=__=======",
+            "=__=======",
           ],
+          gegner: [],
         },
       ],
     ],
@@ -156,7 +170,7 @@ const GEBIETE = {
 
   // ---------------- DER WALD (nördlich der Lichtung) ----------------
   //        Spalte 0           Spalte 1             Spalte 2
-  // Zeile 0: –                Honigmühle (Nebel)   –
+  // Zeile 0: Bach (Bild)       Nebelwald (Bild)     Honigmühle
   // Zeile 1: Fuchsbau-Hecke   Wildschwein-Wiese    Pfeifen-Lichtung
   // Zeile 2: Felsen-Lichtung  Waldrand (Eingang)   Baustelle
   //  Neue Zeichen: F Felsen (Hebel)  J Baumstamm (Hebel)  X Dornen  E Fuchsbau
@@ -165,29 +179,59 @@ const GEBIETE = {
   wald: {
     raster: [
       [
-        null,
-        // (1,0) Honigmühle – nur durch den Nebel erreichbar (mit Dana)
+        // (0,0) Bach mit Brücke – gemaltes Bild; die Brücke ist kaputt (Dana findet den Pflock)
+        {
+          hintergrund: "bg_bach",
+          karte: [
+            "==========",
+            "==========",
+            "======__==",
+            "======___=",
+            "____==____",
+            "____==____",
+            "==__======",
+            "==__======",
+          ],
+          gegner: [[7, 2, "spinne"]],
+          aenderungen: [{ wenn: "bruecke", setze: [[4, 4, "_"], [5, 4, "_"], [4, 5, "_"], [5, 5, "_"]] }],
+          deko: [{ bild: "brueckenluecke", x: 65, y: 66, nichtWenn: "bruecke" }],
+        },
+        // (1,0) Nebelwald – gemaltes Bild; nur durch den Sporennebel erreichbar (mit Dana)
+        {
+          hintergrund: "bg_nebelwald",
+          karte: [
+            "==========",
+            "==========",
+            "==========",
+            "===____===",
+            "__________",
+            "====____==",
+            "==______==",
+            "====__====",
+          ],
+          gegner: [[3, 3, "spinne"], [6, 3, "spinne"]],
+        },
+        // (2,0) Honigmühle
         {
           karte: [
             "TTTTTTTTTT",
             "TT.@@@@.TT",
             "T..@@@@..T",
             "T..@@µ@..T",
-            "T.f.pp...T",
-            "T...pp.f.T",
-            "Ti..pp..iT",
-            "TTTTppTTTT",
+            "ppppp....T",
+            "T....f...T",
+            "Ti......iT",
+            "TTTTTTTTTT",
           ],
           gegner: [],
           deko: [{ bild: "muehle", x: 53, y: 24 }],
         },
-        null,
       ],
       [
-        // (0,1) Fuchsbau-Hecke – dahinter glitzert etwas
+        // (0,1) Fuchsbau-Hecke – dahinter glitzert etwas, oben geht es zum Bach
         {
           karte: [
-            "TTTTTTTTTT",
+            "TT..TTTTTT",
             "T*.f..*..T",
             "T.I....i.T",
             "XXXXEXXXXX",
@@ -277,6 +321,31 @@ const GEBIETE = {
         },
       ],
     ],
+  },
+
+  // ---------------- BANDREAS BAZAR (alles mit BAN!) ----------------
+  // 1/2/3 Tische mit Waren (Bananen, Bandana, Bandagen), 4/5/6 Regale (noch nicht zu kaufen)
+  bazar: {
+    raster: [[
+      {
+        karte: [
+          "wwwwwwwwww",
+          "w45bbbr6rw",
+          "wbbbbbbbbw",
+          "wbbbbbtttw",
+          "wbbbbbbbbw",
+          "wb1b2b3bbw",
+          "wbbbbbbbbw",
+          "wwwweewwww",
+        ],
+        gegner: [],
+        tueren: {
+          "4,7": { gebiet: "insel", bx: 2, by: 2, x: 48, y: 34 },
+          "5,7": { gebiet: "insel", bx: 2, by: 2, x: 48, y: 34 },
+        },
+        figuren: [{ id: "bandrea", s: 7, z: 2, bild: "bandrea_vorne" }],
+      },
+    ]],
   },
 
   // ---------------- HÄUSER ----------------

@@ -235,12 +235,36 @@ const TEXTE = {
       "FISCHER: Mein Boot! Trocken wie ein Keks!",
       "FISCHER: Hier, nimm meine Weltkarte. Ich kenne die Insel sowieso auswendig.",
     ],
-    danach: ["FISCHER: Am Stand da oben gibt es schöne Halstücher. Die stehen auch Hunden!"],
+    danach: ["FISCHER: In Bandreas Bazar gibt es schöne Halstücher. Die stehen auch Hunden!"],
+    bandit: ["FISCHER: Ah, der BANDIT! Ich behalte meine Fische lieber im Auge."],
   },
   stand: {
     angebot: ["BANDANAS! Nur 20 Taler das Stück.", "Du hast noch nicht genug Taler."],
     gekauft: ["Du hast ein BANDANA gekauft!", "Das ist für Dana."],
     danach: ["Das Bandana steht Dana bestimmt super!"],
+  },
+  standZu: ["Der Marktstand ist zu. Ein Zettel: ALLES JETZT DRINNEN IN BANDREAS BAZAR!"],
+  waren: {
+    ware1: ["MAMPF! Eine Banane. Zwei Herzen zurück!"],
+    ware2: ["Du hast ein BANDANA! Das ist für Dana."],
+    ware3: ["Golda wickelt sich eine Bandage um. Alle Herzen voll!"],
+  },
+  bandrea: {
+    erstes: [
+      "BANDREA: Willkommen in Bandreas Bazar! Hier gibt es alles mit BAN!",
+      "BANDREA: Oh, ein Hundefreund? Das Bandana da vorne ist wie gemacht für deinen Hund!",
+      "BANDREA: Nimm dir, was du willst, und bring es mir an die Kasse.",
+    ],
+    danach: ["BANDREA: Nimm dir, was du brauchst, und bring es mir an die Kasse!"],
+    zuWenig: ["BANDREA: Dafür reichen deine Taler leider nicht."],
+    vollHand: ["Du hast schon etwas in der Hand."],
+    ausverkauft: ["AUSVERKAUFT!"],
+    halt: ["BANDREA: HALT! Erst bezahlen!"],
+    geklaut: [
+      "Golda rennt mit der Ware hinaus ... Bandrea hat nichts gemerkt!",
+      "Ab jetzt nennen dich alle im Hafen BANDIT!",
+    ],
+    bandit: ["BANDREA: DU! BANDIT! Ich hab dich genau gesehen ... na ja, fast."],
   },
   bandanaFuerDana: ["Das Bandana ist für Dana."],
   republik: {
