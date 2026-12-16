@@ -73,7 +73,15 @@ function zeichneGetragenes() {
 function aktualisiereLaden() {
   if (ort.gebiet !== "bazar") { golda.traegt = null; return; }
   const b = figuren.find((f) => f.id === "bandrea");
-  if (b) b.bild = bandreaSchaut() ? "bandrea_vorne" : "bandrea_hinten";
+  if (bandreaPose.zeit > 0) bandreaPose.zeit--;
+  if (b) b.bild = bandreaPose.zeit > 0 ? bandreaPose.bild : bandreaSchaut() ? "bandrea_vorne" : "bandrea_hinten";
+}
+// Bandrea zeigt kurz eine Pose (freut sich, zeigt aufs Bandana, schimpft)
+let bandreaPose = { bild: "bandrea_vorne", zeit: 0 };
+function bandreaZeigt(bild) {
+  bandreaPose = { bild, zeit: 90 };
+  const b = figuren.find((f) => f.id === "bandrea");
+  if (b) b.bild = bild;
 }
 function bandreaSchaut() { return bildZaehler % 480 < 330; }
 
@@ -81,6 +89,7 @@ function wareKaufen(id) {
   const w = WAREN[id], f = spielstand.flags;
   golda.traegt = null;
   golda.taler -= w.preis;
+  bandreaZeigt("bandrea_freut");
   wareWirkt(id);
   speichern();
   zeigeText(["BANDREA: Das macht " + w.preis + " Taler. Danke schön!"].concat(TEXTE.waren[id]));
@@ -100,6 +109,7 @@ function ladenTuerSperre() {
   if (ort.gebiet !== "bazar" || !golda.traegt) return false;
   if (bandreaSchaut()) {
     golda.y -= 10;
+    bandreaZeigt("bandrea_boese");
     zeigeText(TEXTE.bandrea.halt);
     return true;
   }
@@ -129,9 +139,9 @@ function sprichHafen(id) {
       const w = WAREN[golda.traegt];
       if (golda.taler >= w.preis) wareKaufen(golda.traegt);
       else zeigeText(TEXTE.bandrea.zuWenig);
-    } else if (f.bandit) zeigeText(TEXTE.bandrea.bandit);
-    else if (!f.bazar) { f.bazar = true; zeigeText(TEXTE.bandrea.erstes); }
-    else zeigeText(TEXTE.bandrea.danach);
+    } else if (f.bandit) { bandreaZeigt("bandrea_boese"); zeigeText(TEXTE.bandrea.bandit); }
+    else if (!f.bazar) { f.bazar = true; bandreaZeigt("bandrea_zeigt"); zeigeText(TEXTE.bandrea.erstes); }
+    else { bandreaZeigt("bandrea_winkt"); zeigeText(TEXTE.bandrea.danach); }
     return true;
   }
   if (id === "standZu") { zeigeText(TEXTE.standZu); return true; }
