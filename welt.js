@@ -51,35 +51,36 @@ const GEBIETE = {
           tueren: { "5,2": { gebiet: "hoehle", bx: 0, by: 0, x: 32, y: 82 } },
         },
         // (1,0) Lichtung – erst erreichbar, wenn die Kanalisation nicht mehr überläuft
+        //       (gemaltes Szenenbild; oben der Waldweg, links die Stufen zur Höhle)
         {
+          hintergrund: "bg_lichtung",
           karte: [
-            "TTTT^TTTTT",
-            "T.WW.B..CT",
-            "T.WW...B.T",
-            "pppppppp.T",
-            "TB..fp...T",
-            "TR..Bp..BT",
-            "T..f.pR..T",
+            "TTTTT^TTTT",
+            "TTTTTpTTTT",
+            "T...Rp.R.T",
+            "p.R......T",
+            "T........T",
+            "TTTTppTTTT",
+            "TTTTppTTTT",
             "TTTTppTTTT",
           ],
-          gegner: [[6, 1], [2, 5], [7, 6]],
-          tueren: { "4,0": { gebiet: "wald", bx: 1, by: 2, x: 64, y: 82 } },
+          gegner: [[6, 3], [2, 4], [7, 4]],
+          tueren: { "5,0": { gebiet: "wald", bx: 1, by: 2, x: 64, y: 82 } },
         },
         null,
       ],
       [
         null,
-        // (1,1) Dorf West: Goldas Haus (links), Goldies Haus (rechts),
-        //       Gullydeckel (Eingang Kanalisation), oben übergelaufene Kanalbrühe
-        //       (gemaltes Szenenbild; der Gully liegt oben mitten in der Brühe)
+        // (1,1) Dorf West – Goldas Haus (links), Goldies Haus (rechts), Gully links vom Weg
+        //       (gemaltes Szenenbild)
         {
           hintergrund: "bg_dorfwest",
           uebermalBilder: { ".": "dw_gras", "p": "dw_weg" },   // Gras und Weg aus dem Bild selbst
           karte: [
             "TTTTTpTTTT",
-            "T.GGGOGG.T",
-            "ThhhGphhhT",
-            "THDH=pHDDT",
+            "T.GGGGGG.T",
+            "ThhhOGhhhT",
+            "THDH.pHDHT",
             "T.pppppppp",
             "TB..sp.f.T",
             "T.f..p..BT",
@@ -89,13 +90,11 @@ const GEBIETE = {
           tueren: {
             "2,3": { gebiet: "goldasHaus", bx: 0, by: 0, x: 72, y: 94 },
             "7,3": { gebiet: "goldiesHaus", bx: 0, by: 0, x: 72, y: 94 },
-            "8,3": { gebiet: "goldiesHaus", bx: 0, by: 0, x: 72, y: 94 },
-            "5,1": { gebiet: "kanal", bx: 0, by: 3, x: 32, y: 50 },
+            "4,2": { gebiet: "kanal", bx: 0, by: 3, x: 32, y: 50 },
           },
           aenderungen: [
-            { wenn: "gullyOffen", setze: [[5, 1, "Q"]] },
-            // Brühe weg: Weg führt links am Gully vorbei nach Norden
-            { wenn: "dungeon1", setze: [[2, 1, "."], [3, 1, "."], [4, 1, "p"], [6, 1, "."], [7, 1, "."], [4, 2, "p"], [4, 0, "p"]] },
+            { wenn: "gullyOffen", setze: [[4, 2, "Q"]] },
+            { wenn: "dungeon1", setze: [[2, 1, "."], [3, 1, "."], [4, 1, "."], [5, 1, "p"], [6, 1, "."], [7, 1, "."], [5, 2, "p"]] },
           ],
         },
         // (2,1) Dorf Ost: Labor des Professors
@@ -134,33 +133,36 @@ const GEBIETE = {
             "KSSSSSSSSN",
             "KSSSSSSSSN",
             "KSSRSSSSKK",
-            "MMSSSSSSMM",
+            "MMMMMMMMMM",
             "MMMMMMMMMM",
             "MMMMMMMMMM",
           ],
-          gegner: [[6, 4], [2, 3]],
+          gegner: [[6, 3], [2, 3]],
           aenderungen: [{ wenn: "wachenWeg", setze: [[9, 2, "S"], [9, 3, "S"]] }],
         },
-        // (2,2) Hafen West – gemaltes Bild: Bandreas Bazar, Fischer am Ufer mit Boot
+        // (2,2) Hafen West – gemaltes Bild: Bandreas Bazar (Tür oben), Treppe zum Steg, Fischer mit Boot
         {
-          hintergrund: "bg_hafen:0",
+          hintergrund: "bg_hafen_west",
           karte: [
             "==========",
-            "===(======",
-            "_=________",
+            "===((=====",
             "__________",
+            "_=__=_=___",
             "____======",
-            "_=__Ö=====",
-            "=_=_ÖÖ====",
-            "=_==ÖÖ====",
+            "____Ö=====",
+            "=__=ÖÖÖ===",
+            "=_==ÖÖÖ===",
           ],
           gegner: [],
-          tueren: { "3,1": { gebiet: "bazar", bx: 0, by: 0, x: 72, y: 94 } },
+          tueren: {
+            "3,1": { gebiet: "bazar", bx: 0, by: 0, x: 72, y: 94 },
+            "4,1": { gebiet: "bazar", bx: 0, by: 0, x: 72, y: 94 },
+          },
           figuren: [
-            { id: "fischer", s: 3, z: 6, bild: "fischer_schimpft", nichtWenn: "bootLeer" },
-            { id: "fischer", s: 3, z: 6, bild: "fischer_freut", wenn: "bootLeer" },
+            { id: "fischer", s: 2, z: 6, bild: "fischer_schimpft", nichtWenn: "bootLeer" },
+            { id: "fischer", s: 2, z: 6, bild: "fischer_freut", wenn: "bootLeer" },
           ],
-          deko: [{ bild: "wasserimboot", x: 60, y: 114, nichtWenn: "bootLeer" }],
+          deko: [{ bild: "wasserimboot", x: 66, y: 112, nichtWenn: "bootLeer" }],
         },
         // (3,2) Hafen Ost – Marktstand, Kran, Kanalauslass
         {
@@ -168,7 +170,7 @@ const GEBIETE = {
           karte: [
             "==========",
             "==========",
-            "¤¤¤¤======",
+            "_¤¤¤======",
             "____======",
             "=_____=__=",
             "=__=======",
@@ -314,8 +316,8 @@ const GEBIETE = {
           ],
           gegner: [[2, 1, "pilz"], [7, 5, "pilz"]],
           tueren: {
-            "4,7": { gebiet: "insel", bx: 1, by: 0, x: 64, y: 18 },
-            "5,7": { gebiet: "insel", bx: 1, by: 0, x: 64, y: 18 },
+            "4,7": { gebiet: "insel", bx: 1, by: 0, x: 80, y: 18 },
+            "5,7": { gebiet: "insel", bx: 1, by: 0, x: 80, y: 18 },
           },
         },
         // (2,2) Baustelle – ein Baumstamm liegt quer über dem Weg nach oben
@@ -353,8 +355,8 @@ const GEBIETE = {
         ],
         gegner: [],
         tueren: {
-          "4,7": { gebiet: "insel", bx: 2, by: 2, x: 48, y: 34 },
-          "5,7": { gebiet: "insel", bx: 2, by: 2, x: 48, y: 34 },
+          "4,7": { gebiet: "insel", bx: 2, by: 2, x: 56, y: 34 },
+          "5,7": { gebiet: "insel", bx: 2, by: 2, x: 56, y: 34 },
         },
         figuren: [{ id: "bandrea", s: 7, z: 2, bild: "bandrea_vorne" }],
       },
@@ -588,7 +590,7 @@ const GEBIETE = {
             "xxxxxxxxxx",
           ],
           gegner: [[7, 3, "ratte"]],
-          tueren: { "1,3": { gebiet: "insel", bx: 1, by: 1, x: 80, y: 50 } },
+          tueren: { "1,3": { gebiet: "insel", bx: 1, by: 1, x: 64, y: 50 } },
         },
         // R2 Rohr mit Knick nach oben
         {
@@ -644,7 +646,7 @@ const GEBIETE = {
         tueren: {
           "1,6": { gebiet: "insel", bx: 0, by: 0, x: 80, y: 50 },
           // durchs Rohr rutschen und im Dorf aus dem Gully schießen
-          "7,6": { gebiet: "insel", bx: 1, by: 1, x: 80, y: 50, rutsche: true },
+          "7,6": { gebiet: "insel", bx: 1, by: 1, x: 64, y: 50, rutsche: true },
         },
         gegenstaende: [{ art: "salz", s: 4, z: 4, wenn: "rattenkoenig", flag: "salz" }],
       },
