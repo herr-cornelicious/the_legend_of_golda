@@ -1589,6 +1589,8 @@ function aktualisiereSzene() {
 }
 
 // ---------- Die Anfangsszene am Strand ----------
+function dana() { return figuren.find((f) => f.id === "dana") || {}; }
+
 function starteIntro() {
   golda.x = 3 * KACHEL; golda.y = 2 * KACHEL; golda.richtung = "rechts"; golda.schutz = 0;
   gegner = [];
@@ -1597,15 +1599,19 @@ function starteIntro() {
     { art: "warte", zeit: 40 },
     { art: "text", texte: TEXTE.intro.anfang },
     { art: "warte", zeit: 20 },
+    { art: "tu", was: () => { golda.pose = "golda_schreck"; dana().bild = "dana_bellt_hoch"; dana().spiegeln = true; } },
     { art: "beben", zeit: 70 },
+    { art: "tu", was: () => { golda.pose = "golda_schaut"; dana().bild = "dana_alarm"; } },
     { art: "text", texte: TEXTE.intro.nachBeben },
     { art: "tu", was: () => {
       // Matschlinge tauchen mit einem Puff auf
       gegner = (aktuellerBildschirm().gegner || []).map(erzeugeGegner).filter((g) => g);
       for (const g of gegner) puffAn(g.x, g.y);
+      golda.pose = "golda_duckt"; dana().bild = "dana_bellt";
     } },
     { art: "warte", zeit: 30 },
     { art: "text", texte: TEXTE.intro.nachMatsch },
+    { art: "tu", was: () => { golda.pose = null; dana().bild = "dana_links"; dana().spiegeln = false; } },
     { art: "laufe", wer: "dana", x: 5 * KACHEL, y: 1 * KACHEL, tempo: 2 },
     { art: "laufe", wer: "dana", x: 5 * KACHEL, y: -2 * KACHEL, tempo: 2, weg: true },
     { art: "tu", was: () => { golda.richtung = "oben"; } },
@@ -1946,6 +1952,8 @@ function zeichneKarte(k = karte, ox = 0, oy = 0) {
 }
 
 function zeichneGolda(gx = golda.x, gy = golda.y) {
+  // besondere Pose (z. B. im Intro: erschrocken, schaut hoch, duckt sich)
+  if (golda.pose) { zeichneFigur(FERTIG[golda.pose], gx, gy, golda.richtung === "links"); return; }
   if (golda.sprung > 0) gy -= Math.round(Math.sin(golda.sprung / 30 * Math.PI) * 22);   // springt aus dem Gully
   // Blinkt, wenn sie gerade getroffen wurde
   if (modus === "spiel" && golda.schutz > 0 && Math.floor(golda.schutz / 3) % 2 === 0) return;

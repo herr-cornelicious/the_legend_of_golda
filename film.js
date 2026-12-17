@@ -62,6 +62,7 @@ function aktualisiereFilm() {
         f.teile.push({ art: t, x: 110, y: 30, dx: Math.cos(w) * (1 + Math.random()), dy: Math.sin(w) * (2 + Math.random()), zeit: 120 });
       });
     }
+    if (s === 200) f.blitz = 10;   // Rauch verzieht sich: das Schloss ist kaputt
     if (s > 430) filmEnde();
   }
   for (const r of f.rauch) {
@@ -151,8 +152,13 @@ function zeichneRauchwolke(cx, cy, r, farbe) {
 // Der Schlossberg: gemaltes Bild (Burg, Kolben-Kuppel, Schornstein, Wasserfall)
 function zeichneSchlossberg(oy) {
   if (oy > HOEHE) return;
-  ctx.drawImage(FERTIG.bg_schloss, 0, oy);
+  if (schlossKaputt()) {
+    // nach der Explosion: zerstörtes Schloss unter einem Himmel voller Rauch
+    ctx.drawImage(FERTIG[Math.floor(film.t / 30) % 2 ? "rauchhimmel1" : "rauchhimmel2"], 0, oy);
+    ctx.drawImage(FERTIG.bg_schloss_kaputt, 0, oy);
+  } else ctx.drawImage(FERTIG.bg_schloss, 0, oy);
 }
+function schlossKaputt() { return film.oben && film.t - film.oben >= 200; }
 
 // Mitte des Bildes auf (x, y) setzen
 function zeichneMittig(name, x, y, oy, faktor = 1) {
@@ -163,7 +169,7 @@ function zeichneMittig(name, x, y, oy, faktor = 1) {
 
 function zeichneExplosion(s, oy) {
   const f = film;
-  if (s < 80) return;
+  if (s < 80 || s >= 200) return;
   // große Rauchwolke wächst über der Kolben-Kuppel
   if (s >= 110) {
     const name = s < 150 ? "wolke1" : s < 190 ? "wolke2" : "wolke3";
