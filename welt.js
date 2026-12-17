@@ -164,15 +164,15 @@ const GEBIETE = {
           ],
           deko: [{ bild: "wasserimboot", x: 66, y: 112, nichtWenn: "bootLeer" }],
         },
-        // (3,2) Hafen Ost – Marktstand, Kran, Kanalauslass
+        // (3,2) Hafen Ost – gemaltes Bild: Marktstand (zu), Kran, Steg nach unten
         {
-          hintergrund: "bg_hafen:160",
+          hintergrund: "bg_hafen_ost",
           karte: [
             "==========",
             "==========",
             "_¤¤¤======",
-            "____======",
-            "=_____=__=",
+            "_____=====",
+            "=__=__====",
             "=__=======",
             "=__=======",
             "=__=======",
@@ -185,7 +185,7 @@ const GEBIETE = {
 
   // ---------------- DER WALD (nördlich der Lichtung) ----------------
   //        Spalte 0           Spalte 1             Spalte 2
-  // Zeile 0: Bach (Bild)       Nebelwald (Bild)     Honigmühle
+  // Zeile 0: Bach (Bild)       Nebelwald (Bild)     Honigmühle   (Bach oben -> Nebelwald links, als Durchgang)
   // Zeile 1: Fuchsbau-Hecke   Wildschwein-Wiese    Pfeifen-Lichtung
   // Zeile 2: Felsen-Lichtung  Waldrand (Eingang)   Baustelle
   //  Neue Zeichen: F Felsen (Hebel)  J Baumstamm (Hebel)  X Dornen  E Fuchsbau
@@ -195,31 +195,34 @@ const GEBIETE = {
     raster: [
       [
         // (0,0) Bach mit Brücke – gemaltes Bild; die Brücke ist kaputt (Dana findet den Pflock)
+        //       oben führt der Pfad in den Nebelwald
         {
           hintergrund: "bg_bach",
           karte: [
+            "=====(====",
+            "=====_====",
+            "====___===",
+            "==__=_=__=",
             "==========",
-            "==========",
-            "======__==",
-            "======___=",
-            "____==____",
-            "____==____",
-            "==__======",
-            "==__======",
+            "==__=_=__=",
+            "===_____==",
+            "====__====",
           ],
-          gegner: [[7, 2, "spinne"]],
-          aenderungen: [{ wenn: "bruecke", setze: [[4, 4, "_"], [5, 4, "_"], [4, 5, "_"], [5, 5, "_"]] }],
-          deko: [{ bild: "brueckenluecke", x: 65, y: 66, nichtWenn: "bruecke" }],
+          gegner: [[7, 3, "spinne"]],
+          tueren: { "5,0": { gebiet: "wald", bx: 1, by: 0, x: 20, y: 58 } },
+          aenderungen: [{ wenn: "bruecke", setze: [[5, 4, "_"]] }],
+          deko: [{ bild: "brueckenluecke", x: 76, y: 64, nichtWenn: "bruecke" }],
         },
         // (1,0) Nebelwald – gemaltes Bild; nur durch den Sporennebel erreichbar (mit Dana)
         {
           hintergrund: "bg_nebelwald",
+          tueren: { "0,4": { gebiet: "wald", bx: 0, by: 0, x: 80, y: 20 } },
           karte: [
             "==========",
             "==========",
             "==========",
             "===____===",
-            "__________",
+            "(_________",
             "====____==",
             "==______==",
             "====__====",
@@ -246,7 +249,7 @@ const GEBIETE = {
         // (0,1) Fuchsbau-Hecke – dahinter glitzert etwas, oben geht es zum Bach
         {
           karte: [
-            "TT..TTTTTT",
+            "TTTT..TTTT",
             "T*.f..*..T",
             "T.I....i.T",
             "XXXXEXXXXX",
