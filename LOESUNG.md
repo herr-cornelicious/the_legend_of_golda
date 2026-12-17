@@ -17,7 +17,7 @@ Dieses Dokument wächst mit dem Spiel mit. **Stand: Wald und Hafen (vor Dana als
    - Golda bekommt **BOMBEN**.
    - Erle sagt: In die Kanalisation kommt man nur mit dem **Pömpel (Saug-o-Mat 3000)** – den hat Goldie ausgeliehen.
 5. Zurück zu **Goldie** → Golda bekommt den **PÖMPEL**.
-6. Im Menü den Pömpel auf **B** legen, vor den **Gully** im Dorf West stellen, **B** drücken → der Deckel geht auf. Hinein!
+6. Im Menü den Pömpel auf **B** legen, unter den **Gully** im Dorf West stellen (oben in der Mitte, mitten in der Brühe – vom Weg aus nach oben schauen), **B** drücken → der Deckel geht auf. Hinein!
 
 > Gesperrt am Anfang: Norden (übergelaufene Brühe), Hafen (Nashorn-Wachen).
 
@@ -59,7 +59,7 @@ Die Brühe im Norden ist weg. Neu im Dorf: Wer wieder in den Gully steigt, triff
 
 ### Rauchprobe und Hebel
 1. **Prof. Erle** ansprechen → Salzkristall-Experiment zum Nachmachen. Erle braucht eine **Probe vom Rauch** und gibt Golda ein **EINMACHGLAS**.
-2. Durch das Dorf West nach oben zur **Lichtung**, dort oben auf dem Waldweg in den **Wald**.
+2. Durch das Dorf West nach oben (links am Gully vorbei) zur **Lichtung**, dort oben auf dem Waldweg in den **Wald**.
 3. Am **Waldrand** hüpfen Fliegenpilze. Wenn einer landet, entsteht eine **Sporenwolke**. Glas auf **B**, in die Wolke stellen, **B** → Sporen gefangen.
 4. Zurück zu **Prof. Erle**: „Zucker und Hefe – im Schloss hat jemand etwas GEBRAUT!“ Er schickt Golda los, den Wald zu untersuchen und Zucker zu finden, und gibt ihr den **ARCHIMEDES-HEBEL**.
    - Hebel auf **B**, vor einen Felsen oder Baumstamm stellen, **B**: Felsen rutschen eine Kachel weiter, Baumstämme rollen weg.
