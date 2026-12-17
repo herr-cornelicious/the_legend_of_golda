@@ -24,7 +24,7 @@ function starteFilm(danach) {
     const k = baueKarte(s.gebiet, s.bx, s.by).map((z) => z.map((c) => (c === "G" ? "p" : c)));   // ohne Brühe: vor der Katastrophe
     return { ...s, k };
   });
-  film = { t: 0, kamera: FILM_H - HOEHE, karten, danach, rauch: [], blitz: 0, beben: 0, goldaX: 150, danaX: 118 };
+  film = { t: 0, kamera: FILM_H - HOEHE, karten, danach, rauch: [], teile: [], blitz: 0, beben: 0, goldaX: 150, danaX: 118 };
   modus = "film";
 }
 
@@ -55,14 +55,13 @@ function aktualisiereFilm() {
     if (s < 70 && s % 12 === 0) f.rauch.push({ x: 129, y: 8, r: 2, dx: 0.1, dy: -0.25, wachs: 0.04, zeit: 90 });
     if (s === 80) {
       f.blitz = 24; f.beben = 60;
-      for (let i = 0; i < 26; i++) {
-        const w = Math.random() * Math.PI * 2, v = 0.4 + Math.random() * 1.2;
-        f.rauch.push({ x: 110, y: 32, r: 3 + Math.random() * 4, dx: Math.cos(w) * v, dy: Math.sin(w) * v * 0.6 - 0.6,
-                       wachs: 0.08 + Math.random() * 0.08, zeit: 220 + Math.random() * 100, gross: true });
-      }
-      for (let i = 0; i < 10; i++) f.rauch.push({ x: 110, y: 32, r: 1, dx: (Math.random() - 0.5) * 3, dy: -1.5 - Math.random() * 2, wachs: 0, zeit: 60, truemmer: true });
+      // Zahnräder, Glasscherben und Brocken fliegen davon
+      const teile = ["zahnrad", "zahnrad", "scherbe1", "scherbe2", "brocken", "zahnrad", "scherbe1", "brocken"];
+      teile.forEach((t, i) => {
+        const w = -Math.PI / 2 + (i - 3.5) * 0.35;
+        f.teile.push({ art: t, x: 110, y: 30, dx: Math.cos(w) * (1 + Math.random()), dy: Math.sin(w) * (2 + Math.random()), zeit: 120 });
+      });
     }
-    if (s > 80 && s < 260 && s % 6 === 0) f.rauch.push({ x: 102 + Math.random() * 16, y: 28, r: 4, dx: (Math.random() - 0.5) * 0.8, dy: -0.5, wachs: 0.12, zeit: 260, gross: true });
     if (s > 430) filmEnde();
   }
   for (const r of f.rauch) {
@@ -70,6 +69,8 @@ function aktualisiereFilm() {
     if (r.truemmer) r.dy += 0.08; else { r.dx *= 0.985; r.dy *= 0.985; }
   }
   f.rauch = f.rauch.filter((r) => r.zeit > 0);
+  for (const t of f.teile) { t.x += t.dx; t.y += t.dy; t.dy += 0.06; t.zeit--; }
+  f.teile = f.teile.filter((t) => t.zeit > 0);
   if (f.blitz > 0) f.blitz--;
   if (f.beben > 0) f.beben--;
 }
@@ -105,7 +106,10 @@ function zeichneFilm() {
     else zeichneFigur(FERTIG[dl ? "dana_lauf1" : "dana_lauf2"], f.danaX, sy + 56, true);
   }
 
-  // Rauch
+  // Explosion, Rauchwolke, Flammen, Trümmer (Sprites)
+  if (f.oben) zeichneExplosion(f.t - f.oben, -kam);
+
+  // Rauch aus dem Schornstein
   for (const r of f.rauch) zeichneRauchwolke(r.x, r.y - kam, r.r, r.truemmer ? 3 : r.gross ? (r.zeit > 40 ? 2 : 1) : 1);
 
   // Blitz der Explosion
@@ -148,4 +152,38 @@ function zeichneRauchwolke(cx, cy, r, farbe) {
 function zeichneSchlossberg(oy) {
   if (oy > HOEHE) return;
   ctx.drawImage(FERTIG.bg_schloss, 0, oy);
+}
+
+// Mitte des Bildes auf (x, y) setzen
+function zeichneMittig(name, x, y, oy, faktor = 1) {
+  const b = FERTIG[name], w = b.width * faktor, h = b.height * faktor;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(b, Math.round(x - w / 2), Math.round(y - h / 2 + oy), w, h);
+}
+
+function zeichneExplosion(s, oy) {
+  const f = film;
+  if (s < 80) return;
+  // große Rauchwolke wächst über der Kolben-Kuppel
+  if (s >= 110) {
+    const name = s < 150 ? "wolke1" : s < 190 ? "wolke2" : "wolke3";
+    const b = FERTIG[name], faktor = name === "wolke3" ? 1.4 : 1.6;
+    const hoch = Math.min(8, (s - 110) * 0.04);
+    // Wolke sitzt unten auf der Kuppel und wächst nach oben
+    zeichneMittig(name, 104, 40 - (b.height * faktor) / 2 - hoch, oy, faktor);
+  }
+  // Flammen am Schloss
+  if (s > 90) {
+    [[98, 44], [122, 38], [128, 52], [86, 50]].forEach(([x, y], i) => {
+      zeichneMittig("flamme" + (Math.floor(f.t / 6 + i) % 4), x, y, oy);
+    });
+  }
+  // die Explosion selbst: 6 Bilder
+  const bild = Math.floor((s - 80) / 7);
+  if (bild <= 5) zeichneMittig("explo" + bild, 110, bild >= 4 ? 14 : 30, oy, 2);
+  // Trümmer
+  for (const t of f.teile) {
+    const name = t.art === "zahnrad" ? "zahnrad" + (Math.floor(f.t / 4) % 4) : t.art;
+    zeichneMittig(name, t.x, t.y, oy);
+  }
 }
