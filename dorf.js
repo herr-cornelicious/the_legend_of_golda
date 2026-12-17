@@ -56,3 +56,33 @@ zeichneHintergrund = function (k, ox, oy) {
     ctx.drawImage(FERTIG[bildFuerKachel(kachel, k, s, z)], x, y);
   }
 };
+
+// ---------- Springende Fische (z. B. am Strand) ----------
+let fischSprung = null;
+function zeichneFische() {
+  const b = aktuellerBildschirm();
+  if (!b || !b.fische || modus === "film") return;
+  if (!fischSprung) {
+    if (Math.random() < 0.006) fischSprung = { x: 20 + Math.random() * 110, y: 104 + Math.random() * 12, t: 0, links: Math.random() < 0.5 };
+    return;
+  }
+  const f = fischSprung, dauer = 56;
+  f.t++;
+  const p = f.t / dauer;
+  const x = f.x + (f.links ? -1 : 1) * p * 22, y = f.y - Math.sin(p * Math.PI) * 18;
+  const bild = FERTIG.fisch;
+  if (f.t < 10) ctx.drawImage(FERTIG.spritzer, Math.round(f.x - 4), Math.round(f.y - 2));
+  if (f.t > dauer - 10) ctx.drawImage(FERTIG.spritzer, Math.round(f.x + (f.links ? -22 : 22) - 4), Math.round(f.y - 2));
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  if (!f.links) ctx.scale(-1, 1);                    // Bild schaut nach links
+  ctx.rotate((p - 0.5) * (f.links ? 1.2 : -1.2));    // Nase hoch, dann runter
+  ctx.drawImage(bild, -Math.round(bild.width / 2), -Math.round(bild.height / 2));
+  ctx.restore();
+  if (f.t >= dauer) fischSprung = null;
+}
+const _zeichneDekoDorf = zeichneDeko;
+zeichneDeko = function () {
+  _zeichneDekoDorf();
+  zeichneFische();
+};

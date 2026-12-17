@@ -119,7 +119,15 @@ const GEBIETE = {
       [
         null,
         // (1,2) Strand – hier beginnt das Spiel. Rechts: Nashorn-Wachen vor dem Hafen
+        //       (gemaltes Szenenbild; Fische springen ab und zu aus dem Wasser)
         {
+          hintergrund: "bg_strand",
+          uebermalBilder: { "S": "leer" },      // Sand ist im Bild schon da, wenn die Wachen weg sind
+          fische: true,
+          deko: [
+            { bild: "nashorn", x: 144, y: 32, nichtWenn: "wachenWeg" },
+            { bild: "nashorn", x: 144, y: 48, nichtWenn: "wachenWeg" },
+          ],
           karte: [
             "TTTTTpTTTT",
             "T.f..p..BT",
